@@ -1,0 +1,29 @@
+{
+  "name": "school-platform-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test:unit": "turbo run test:unit",
+    "env:init": "bash scripts/init-local-secrets.sh",
+    "contracts:generate": "pnpm --filter @platform/api openapi:extract && pnpm --filter @platform/contracts generate:ts && pnpm --filter @platform/contracts generate:dart",
+    "db:migrate:stage-a": "node db/runner/migrate-stage-a.mjs",
+    "db:migrate:stage-b": "node db/runner/migrate-stage-b.mjs",
+    "db:adopt-legacy": "node db/runner/adopt-legacy-baseline.mjs",
+    "db:audit": "node db/audits/run-audits.mjs",
+    "release:verify-gate2": "node scripts/verify-gate2-manifest.mjs"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "2.15.3",
+    "eslint": "9.17.0",
+    "eslint-plugin-boundaries": "5.0.1",
+    "turbo": "2.3.3",
+    "typescript": "5.7.2"
+  }
+}

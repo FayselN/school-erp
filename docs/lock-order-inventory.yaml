@@ -1,0 +1,32 @@
+version: "1.0.0"
+gate_ref: "G2-04"
+description: "Authoritative lock acquisition hierarchy (Levels 1-9) to prevent deadlocks across all PostgreSQL 18 transactions."
+levels:
+  - level: 1
+    scope: "database_scoped_migration"
+    locks:
+      - "pg_advisory_xact_lock(hashtextextended('internal_migrations.stage_b_lock', 0))"
+  - level: 2
+    scope: "tenant_root"
+    tables: ["public.schools"]
+  - level: 3
+    scope: "academic_calendar"
+    tables: ["public.academic_years", "public.academic_terms"]
+  - level: 4
+    scope: "identity_and_enrollment"
+    tables: ["public.users", "public.students", "public.enrollments"]
+  - level: 5
+    scope: "financial_idempotency_and_batches"
+    tables: ["public.financial_operation_idempotency", "public.payment_allocation_batches"]
+  - level: 6
+    scope: "financial_ledger_and_allocations"
+    tables: ["public.invoices", "public.payments", "public.payment_allocations"]
+  - level: 7
+    scope: "academics_and_assessment"
+    tables: ["public.sections", "public.assessments", "public.grade_entries"]
+  - level: 8
+    scope: "attendance"
+    tables: ["public.attendance_sessions", "public.attendance_records"]
+  - level: 9
+    scope: "outbox_and_disposition"
+    tables: ["public.outbox_events", "auth.tenant_closure_peppers", "auth.tenant_closure_disposition_events"]

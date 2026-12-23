@@ -1,0 +1,19 @@
+# NOTE: Replace @org/* placeholders with verified GitHub team handles before enabling
+# branch protection on `main`. CI Stage 1 validates path coverage and team existence.
+
+# Security & Database Engineering (Stage A, Bootstrap, KMS, Maintenance, Redis ACLs)
+/db/bootstrap/                          @org/security-eng @org/db-eng
+/db/migrations/stage-a-security/        @org/security-eng @org/db-eng
+/apps/kms-worker/                       @org/security-eng
+/apps/maintenance-worker/               @org/security-eng @org/db-eng
+/packages/kms-adapter/                  @org/security-eng
+/infra/redis/users.acl.template         @org/security-eng
+
+# Database Engineering (Stage B, Manifest, Lock-Order Inventory)
+/db/migrations/stage-b-app/             @org/db-eng
+/docs/lock-order-inventory.yaml         @org/db-eng
+
+# Backend + Client Contract Owners
+/packages/contracts/openapi.json        @org/backend-eng @org/web-eng @org/mobile-eng
+/apps/web/src/generated/api/            @org/backend-eng @org/web-eng
+/apps/mobile/lib/generated/api/         @org/backend-eng @org/mobile-eng

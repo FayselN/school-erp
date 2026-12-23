@@ -1,0 +1,28 @@
+# Local environment files and generated secrets (never commit)
+.env
+.env.*
+!.env.example
+!**/.env.example
+.secrets/
+**/.secrets/
+
+# Node.js / TypeScript / pnpm / Turborepo
+node_modules/
+.pnpm-store/
+dist/
+build/
+coverage/
+.turbo/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

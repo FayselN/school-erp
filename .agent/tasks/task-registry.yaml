@@ -1,0 +1,54 @@
+schema_version: 1
+last_updated: "2026-12-23"
+project: "school-management-platform"
+active_wave: "wave-0"
+active_deliverable: "W0-D1"
+gate_2_status: "PENDING"
+
+tasks:
+  - id: "W0-D1"
+    wave: "wave-0"
+    title: "Monorepo & Docker/Redis Infrastructure Scaffold"
+    spec_status: "APPROVED_FINAL"
+    runtime_status: "BLOCKED"
+    prompt: ".agent/prompts/wave-0/01-monorepo-and-infrastructure.md"
+    source_docs:
+      - "docs/05-implementation/wave-0-deliverable-1-scaffold.md"
+      - "docs/05-implementation/repository-and-service-architecture.md"
+      - "docs/05-implementation/local-and-ci-environment-blueprint.md"
+    depends_on: []
+
+  - id: "W0-D2"
+    wave: "wave-0"
+    title: "Database Foundation, Role Bootstrap & Stage A/B Migration Chain"
+    spec_status: "APPROVED_FROZEN"
+    runtime_status: "NOT_RUN"
+    prompt: ".agent/prompts/wave-0/02-database-foundation-and-verification.md"
+    source_docs:
+      - "docs/05-implementation/database-bootstrap-and-migration-runbook.md"
+      - "docs/04-system-design/database/DB-CHG-003-admissions-finance-schema.md"
+      - "docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md"
+    depends_on: ["W0-D1"]
+
+  - id: "W0-D3"
+    wave: "wave-0"
+    title: "Security, Privilege, Runner Concurrency & Redis/KMS Verification"
+    spec_status: "APPROVED_FROZEN"
+    runtime_status: "NOT_RUN"
+    prompt: ".agent/prompts/wave-0/03-security-and-database-verification.md"
+    source_docs:
+      - "docs/06-testing/verification-and-test-harness-plan.md"
+      - "docs/05-implementation/coding-standards-and-contract-generation.md"
+    depends_on: ["W0-D2"]
+
+  - id: "W0-D4"
+    wave: "wave-0"
+    title: "Wave 0 NestJS Core Kernel & Final Wave 0 Verification"
+    spec_status: "APPROVED_FROZEN"
+    runtime_status: "NOT_RUN"
+    prompt: ".agent/prompts/wave-0/04-wave-0-final-verification.md"
+    source_docs:
+      - "docs/05-implementation/phase-4-implementation-strategy.md"
+      - "docs/04-system-design/backend/api-and-integration-specifications.md"
+      - "docs/06-testing/evidence-archival-and-gate-2-closure.md"
+    depends_on: ["W0-D3"]

@@ -1,0 +1,81 @@
+name: CI Stage 4 - Client Builds & Staging Ops/DR
+
+# Stage 4 is reserved for main/release tags and staging operations; it does not run
+# as a PR merge gate (P4-C03). Flutter mobile builds and real staging ops/DR suites
+# are deferred until their approved Wave 3/4 implementations and external staging
+# environment credentials exist.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-stage-4-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-build:
+    name: Release build and unit test sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.24.0"
+
+      - name: Enable pinned pnpm 9.15.0
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.0 --activate
+          test "$(pnpm --version)" = "9.15.0"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace
+        run: pnpm build
+
+      - name: Run release unit sweeps
+        run: pnpm test:unit
+
+  gate2-manifest-verification:
+    name: Verify signed Gate 2 release manifest in staging
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.24.0"
+
+      - name: Enable pinned pnpm 9.15.0
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.0 --activate
+          test "$(pnpm --version)" = "9.15.0"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify signed release-baseline manifest
+        run: pnpm release:verify-gate2

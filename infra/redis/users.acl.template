@@ -1,0 +1,16 @@
+user default off
+
+# 1. Maintenance Worker: maintenance + shared KMS BullMQ queues + exclusive failure replay cache; NO Pub/Sub
+user redis_maintenance on >${REDIS_MAINTENANCE_PASS} resetkeys ~bull:maintenance:* ~bull:kms-requests:* ~bull:kms-results:* ~maint-worker:seen-failures:* resetchannels -@all +@read +@write +@scripting +@stream +@list +@hash +@set +@sortedset +@string +@keyspace +info +client +ping -@admin -@dangerous -@pubsub
+
+# 2. KMS Worker: shared KMS BullMQ queues + exclusive request replay cache; NO Pub/Sub
+user redis_kms on >${REDIS_KMS_PASS} resetkeys ~bull:kms-requests:* ~bull:kms-results:* ~kms-worker:seen-requests:* resetchannels -@all +@read +@write +@scripting +@stream +@list +@hash +@set +@sortedset +@string +@keyspace +info +client +ping -@admin -@dangerous -@pubsub
+
+# 3. Ordinary Worker: ordinary BullMQ queues only; NO Pub/Sub, ZERO access to maintenance or KMS namespaces
+user redis_worker on >${REDIS_WORKER_PASS} resetkeys ~bull:ordinary:* resetchannels -@all +@read +@write +@scripting +@stream +@list +@hash +@set +@sortedset +@string +@keyspace +info +client +ping -@admin -@dangerous -@pubsub
+
+# 4. API: ordinary BullMQ queues + Socket.IO adapter (full Pub/Sub on socketio:* only)
+user redis_api on >${REDIS_API_PASS} resetkeys ~bull:ordinary:* ~socketio:* resetchannels &socketio:* -@all +@read +@write +@scripting +@stream +@list +@hash +@set +@sortedset +@string +@keyspace +info +client +ping +publish +subscribe +psubscribe +unsubscribe +punsubscribe -@admin -@dangerous
+
+# 5. Outbox Relay: ordinary BullMQ queues + directional PUBLISH-ONLY on socketio:*
+user redis_outbox on >${REDIS_OUTBOX_PASS} resetkeys ~bull:ordinary:* ~socketio:* resetchannels &socketio:* -@all +@read +@write +@scripting +@stream +@list +@hash +@set +@sortedset +@string +@keyspace +info +client +ping +publish -subscribe -psubscribe -@admin -@dangerous

@@ -1,0 +1,10 @@
+packages:
+  - "apps/api"
+  - "apps/worker"
+  - "apps/maintenance-worker"
+  - "apps/outbox-relay"
+  - "apps/kms-worker"
+  - "apps/web"
+  - "packages/*"
+  - "tests/*"
+  # apps/mobile (Flutter) is strictly excluded; managed independently via flutter pub get / pubspec.lock
