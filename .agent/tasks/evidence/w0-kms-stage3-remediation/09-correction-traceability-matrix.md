@@ -2,7 +2,7 @@
 
 **Task / Scope:** `W0-KMS-S3-REMEDIATION-001` — Phase 2 documentation/specification correction cycle only (proposed replacement specifications `001`–`006` and proposed runbook v1.11 draft)  
 **Date:** 2026-12-27  
-**Status:** **CORRECTION CYCLE COMPLETE — PROPOSED DELIVERABLES READY FOR GATE 2 REVIEW**; all proposed documents remain `PROPOSED — PENDING APPROVAL`; no SQL materialization, manifest change, migration execution, runtime claim, or freeze performed  
+**Status:** **CORRECTION CYCLE COMPLETE — PROPOSED DELIVERABLES READY FOR GATE 2 REVIEW**; all proposed documents remain `PROPOSED — PENDING APPROVAL`; no SQL materialization, manifest change, migration execution, runtime claim, or freeze performed. Updated after the independent Gate 2 review (`GATE-2-INDEPENDENT-TECHNICAL-REVIEW.md`, verdict `CHANGES REQUIRED`) to record the targeted correction cycle; see §6 and deliverables `13`–`17`.  
 **Authority:** Approved Option B IoR decisions `MD-01`–`MD-08` (with `MD-03`/`MD-04`/`MD-07`/`MD-08` guardrails), `DEC-01`–`DEC-07`, frozen `DB-CHG-007 v1.4.8`, frozen Stage A/B `007`–`009` SQL, bootstrap `001`–`004`, and repository implementation evidence. Derived `.agent/` notes are evidence only, not design authority.
 
 **Scope guardrails honored:** no `.sql` file created/edited; no `manifest.json` digest/status change; no P1 blocker removal; no migration/audit/container/runtime execution; no edit to frozen `DB-CHG-007 v1.4.8`, frozen runbook v1.10, Stage A/B `007`–`009` SQL, `infra/redis/users.acl.template`, or approved baselines; no commit/push; no Wave 1 start; no Stage 3 acceptance; no Gate 2 closure. This matrix records evidence-derived specification corrections, not executed database changes.
@@ -58,13 +58,13 @@ No finding below claims that an unexecuted SQL object, policy, trigger, or runti
 
 | Document | Lines / Bytes | SHA-256 | Status |
 |---|---:|---|---|
-| `docs/04-system-design/database/001-activity-3-2-base.proposed.md` | 388 / 56,732 | `37bd6c073876187d6378f11fb40d7fd80d61594bfec8ce3ecc2710a5678ae03a` | `PROPOSED — PENDING APPROVAL` |
-| `docs/04-system-design/database/002-db-chg-002-session-families.proposed.md` | 213 / 18,389 | `b5aabd85990d8f08218307888b415bdd2da7676082857baea418af78abdc8ae8` | `PROPOSED — PENDING APPROVAL` |
-| `docs/04-system-design/database/003-db-chg-003-admissions-finance.proposed.md` | 395 / 44,717 | `3f0d3385662c27eaa9d05ee27110bee88f4087c5692431cf636d2ca1e45ba516` | `PROPOSED — PENDING APPROVAL` |
-| `docs/04-system-design/database/004-db-chg-004-academics-attendance.proposed.md` | 277 / 44,680 | `84731b2abe4071290d997bf0887a1a4d25c030eb7175f315bfd6706dfc351eaf` | `PROPOSED — PENDING APPROVAL` |
-| `docs/04-system-design/database/005-db-chg-005-collaboration-workflow-notifications-transport-facilities.proposed.md` | 337 / 51,883 | `6189b694be34deb6524983436215744754600acbbf280881fdd26855251a7f2e` | `PROPOSED — PENDING APPROVAL` |
-| `docs/04-system-design/database/006-db-chg-006-knowledge-ai-reporting-storage.proposed.md` | 336 / 54,016 | `45a97233b5a253d4c473513a4d86ac418abd2584d245f0b8e948a4d76e235506` | `PROPOSED — PENDING APPROVAL` |
-| `docs/05-implementation/database-bootstrap-and-migration-runbook.v1.11.proposed.md` | 376 / 55,291 | `782d824dd41ebf74267638d9060960822d387e1b1566da83a0e03cc21afeb93e` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/001-activity-3-2-base.proposed.md` | 397 / 62,789 | `1a2288d94bb851cc0ff3db911569ac9284052bda1476b487b68e2ee236e15e48` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/002-db-chg-002-session-families.proposed.md` | 216 / 20,185 | `a52af5aa38b227d4c50c016ca5b48a89f146d6cb0a544264568898f824699433` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/003-db-chg-003-admissions-finance.proposed.md` | 396 / 45,671 | `8eaf510178e428877ac7b8daa818a06c143da097b18f7ae01ba2ae975591e22c` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/004-db-chg-004-academics-attendance.proposed.md` | 278 / 47,526 | `52149bc31feaf67b5a536e9b0d9d19436245285f52ec042c21560780cddca89c` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/005-db-chg-005-collaboration-workflow-notifications-transport-facilities.proposed.md` | 339 / 55,189 | `81e5f013f5b16293ecf63b72c2180533a7f5fe2929ae722bf4823fc41e25d023` | `PROPOSED — PENDING APPROVAL` |
+| `docs/04-system-design/database/006-db-chg-006-knowledge-ai-reporting-storage.proposed.md` | 339 / 57,484 | `ff71b40bf51675e742316691d590c0b52e4fb3ebb2515f31dc3ffc572624523a` | `PROPOSED — PENDING APPROVAL` |
+| `docs/05-implementation/database-bootstrap-and-migration-runbook.v1.11.proposed.md` | 374 / 56,101 | `79dca50bcd2e8963e8d82a9b4f23bf4927aa07b7f6b5566aed26a910853b8079` | `PROPOSED — PENDING APPROVAL` |
 
 ---
 
@@ -90,9 +90,38 @@ Stage B migration directory contains only frozen `007`/`008`/`009` SQL, `.gitkee
 
 ## 5. Verification Summary
 
-- `node scripts/verify-kms-stage3-static.mjs`: **PASSED** (31/31 checks, exit 0) after the final proposed-doc edits.
-- Protected SHA-256 checks: **MATCH** for all artifacts in §4.
-- Proposed doc status/marker checks: all six proposed specs and v1.11 remain `PROPOSED — PENDING APPROVAL`; no `.sql` files created; no manifest changes; frozen files untouched.
+- `node scripts/verify-kms-stage3-static.mjs`: **PASSED** (30 `PASS` lines + `KMS Stage 3 static verification passed.`, exit `0`) after the final proposed-doc edits.
+- Protected SHA-256 checks: **9/9 MATCH** for all artifacts in §4; protected paths have no working-tree diff.
+- Proposed doc status/marker checks: **8/8 PASS** (six proposed specs + v1.11 retain `PROPOSED — PENDING APPROVAL`; zero SQL `001`–`006` files in `db/migrations/`); no manifest changes; frozen files untouched.
+- Manifest `001`–`006`: **6/6 PASS** (`sha256: null`, `digest_status: BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING`).
+- Cross-migration dependency/reference static checks: **17/17 PASS**; documented-command vs runner-flag static checks: **11/11 PASS**.
+- Unresolved drafting-marker scan (`TODO|TBD|FIXME|XXX|???|[TODO]|<TBD>`): **0 matches** (exit `1` from grep = no matches).
 - **NOT RUN / BLOCKED:** SQL materialization, PostgreSQL/container startup, migrations, audits, DB tests, runtime claims, commits/pushes.
 
-Full execution record and conclusion are in `12-correction-cycle-completion-report.md`.
+Full execution record and conclusion are in `17-correction-cycle-completion-report.md`.
+
+---
+
+## 6. Targeted Gate 2 Review Correction Cycle (2026-12-27)
+
+`GATE-2-INDEPENDENT-TECHNICAL-REVIEW.md` verdict was `CHANGES REQUIRED`. The smallest targeted documentation corrections were applied to proposed specs `001`–`006` and proposed runbook v1.11; no SQL, manifest, frozen baseline, bootstrap, infra, or test execution occurred. Detailed evidence is in `13`–`16`.
+
+| Review finding | Classification | Correction in proposed documents | Remaining status / protected follow-up |
+|---|---|---|---|
+| `NEW-01` (`001` missing `app_owner` policy on `financial_operation_idempotency`) | Confirmed critical security defect | `001` §5.3/§9.3: added `pol_foi_owner_controlled FOR ALL TO app_owner USING (true) WITH CHECK (true)` (restricted to NOLOGIN `app_owner`) so frozen `007`/`008` legal-hold checks do not silently return zero rows; added auditor policy | Gate 2 must confirm the `USING (true)` owner-policy exception; frozen `007`/`008` untouched |
+| `NEW-02` (`004` `transition_semester_roster` PG syntax) | Confirmed high defect | `004` §5.2: parameter order now `p_expected_version INTEGER, p_reason TEXT DEFAULT NULL` | Body/name confirmation remains `D-14`; no SQL created |
+| `NEW-03` (`006` `chk_ail_tier4` blocks `BLOCKED` log) | Confirmed high defect | `006` §4.2: `chk_ail_tier4` now allows only `BLOCKED` Tier 4 rows with zero tokens/cost and NULL provider/model | Runtime non-invocation remains `APR-RUN-01`/`WP-06` |
+| `NEW-04` (`006` `legal_hold` mutable by runtime/worker) | Confirmed high defect | `006` §5/§6.1/§6.2: removed table-level `UPDATE`; column-level lifecycle `UPDATE` excludes `legal_hold`, `retention_until`, `object_lock_mode`; compliance-only owner-controlled function proposed (not created/granted) and trigger guard specified | Gate 2 must approve compliance function/role contract (`D-16`); worker/runtime write path gated |
+| `NEW-05` (`001` missing `app_owner` policies for `004` prerequisite tables) | Confirmed high defect | `001` §3/§9.3: owner policy standard `pol_<table>_owner_controlled FOR ALL TO app_owner USING (<pred>)` explicitly covers `tenant_memberships`, `school_settings`, `academic_years`, `sections`, `student_enrollments`, `staff_profiles`, etc.; 004 `app_writes.*` read prerequisites | Gate 2 must confirm the owner-policy standard; no bootstrap/SQL edit |
+| `NEW-06` (Runbook v1.11 false full `007`→`008` claim) | Confirmed low/medium defect | Runbook §4.2 prose + code block aligned to `node db/runner/migrate-stage-a.mjs --phase stage-a-007` / `--phase stage-a-008`; legacy `--only` only alias; explicit one-phase-per-invocation fail-closed behavior; removed direct `psql -f` fallback | v1.11 remains `PROPOSED — PENDING APPROVAL`; frozen v1.10 untouched |
+| `D-01` / `D-02` (`002` ownership handoff and resolver read path) | Open protected policy/schema decisions | `002` §5.3/§5.4 records exact Option A `GRANT ... WITH INHERIT FALSE, SET TRUE` wording and exact R1 `USING (true)` `FOR SELECT` policies scoped only to NOLOGIN `sec_trust_anchor_owner` with column-scoped `SELECT`; R2 contract requirement documented; preflight verifies exact R1 shapes | **OPEN** — requires Gate 2 decision and separate versioned bootstrap/`001` change |
+| `B-01` (`pgvector` absent) | Open protected bootstrap/dimension blocker | `006` §2 retains fail-closed `vector` preflight and documents Dockerfile + bootstrap install, dimension approval, `ADR-002` HNSW/IVFFlat benchmark prerequisites | **OPEN/BLOCKED** — requires separate approved bootstrap/image change and dimension/index decision; Dockerfile/bootstrap untouched |
+| `INT-01` / `INT-12` / `INT-13` (`001`) | Confirmed drafting defects | `001`: `tenant_role_permissions` FK fixed to `ON DELETE RESTRICT`; garbled §11 item reworded; duplicate `app_runtime` grant deduplicated in `staff_profiles`/`guardian_profiles` | Applied; no runtime claim |
+| `INT-02` / `INT-11` / `INT-14` (`003`) | Confirmed defects / open bodies | `003`: `prevent_verified_payment_principal_mutation()` expanded to `submission_id`, `payer_guardian_id`, `verified_at`, `verified_by_membership_id`; §6.2 `007` trigger wording corrected; §5.5 records `mig_003_*` exact PL/pgSQL bodies remain materialization-stage | `INT-11` open pending materialization review |
+| `INT-03` / `INT-04` / `NEW-02` / `NEW-05` (`004`) | Confirmed defects / open coverage | `004`: `grading_scales UNIQUE (school_id, grade_level_id, id)` + `fk_ac_grading_scale` includes `grade_level_id`; `INT-04` five setup/exam tables given proposed sixth controlled function `app_writes.manage_academic_setup(...)` (no auto-grant; alternative direct-DML option documented); `SET LOCAL` + reset mandate for `app.roster_reopen_authorized`; defensive `REVOKE ALL` roles added | `D-14` open; setup function boundary requires Gate 2 approval |
+| `INT-05` / `INT-06` / `INT-07` / `INT-08` (`005`) | Confirmed defects / policy choice | `005`: `route_stops UNIQUE (school_id, route_id, id)` and pickup/dropoff FKs include `route_id`; removed dangling `next_thread_sequence(UUID)` and mandated thread-row lock + `MAX+1`; single authoritative `record_approval_history()` `SECURITY DEFINER` writer with runtime `SELECT` only on `approval_history`; `chk_ar_approved_only` requires `approved_version_id` populated iff `APPROVED`; redundant runtime `FOR ALL` policy replaced by explicit `runtime_select`/`insert`/`update`; guardian recipient model explicitly open Gate 2 | `D-15` open; exact trigger/body/lock mechanics require materialization review |
+| `INT-09` (`006`) | Confirmed clarity defect | `006`: `chk_oij_completed_text` rewritten to explicit invariant: only `COMPLETED` jobs may hold `extracted_text`; non-completed/failed jobs have NULL text and `PENDING` review; approved/rejected review requires completed job with non-null text | Applied |
+| Missing explicit `sec_compliance_auditor` policy pattern / `support_access_grants` / `school_tenants` / auditor INSERT anomaly (`001`) | Confirmed documentation gaps | `001` §9.3: auditor policy standard listed for all granted tenant tables; `school_tenants` provisioning predicate noted; `support_access_grants` platform/tenant-context policy noted open; backup auditor `INSERT` confirmation recorded | `D-03`/`D-05` open Gate 2 |
+| `INT-10` (`002` `BOOL_AND`/`REVOKED`) | Verified not a defect | `002` §4 notes it matches frozen physical design §13.1 verbatim; retained unchanged | Gate 2 confirmation only |
+| `D-17` / `DOC-01` stale derived/frozen-neighborhood docs | Versioned documentation correction required | Not edited in this cycle (outside permitted edit scope) | Requires future approved versioned change |
+

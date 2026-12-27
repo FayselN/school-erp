@@ -2,6 +2,8 @@
 
 > **STATUS: `PROPOSED — PENDING APPROVAL` (Phase 2 documentation/specification only; no `.sql` file, manifest digest change, migration execution, or runtime claim is authorized).**
 
+> **S5 Conditional Revision Notice (2026-12-27):** Checkpoint 1 decision for Batch B (Report 27) conditionally approved `D-01=A` (narrow ownership-handoff membership grant) and `D-02=R1` (column-scoped resolver read path) as the exact proposed contracts recorded below. This remains a **proposed** specification: it is **not** Gate 2 approval, Runbook v1.11 approval, `AUTH-01`, or `AUTH-02`. Both mechanisms require a **separate protected versioned bootstrap/`001` change** (not authored/approved/applied in S5), and owner confirmation `B-SEC-02` remains **PENDING / NOT OBTAINED**.
+
 **Project:** AI-Powered Multi-Tenant School Management, Collaboration & Intelligent Workflow Platform  
 **Baseline Slot:** Stage B manifest seq `2` — `db/migrations/stage-b-app/002_db_chg_002.sql`  
 **Manifest Identity:** `DB-CHG-002` / `1.0.0`  
@@ -91,6 +93,7 @@ Base `public.refresh_tokens` is created by `001` without `family_id`. `002` appl
    - `created_at = MIN(created_at)`, `updated_at = NOW()`;
    - deterministic mapping from legacy token to family; assign `family_id`.
    - **Fail-closed preflight:** abort (`23514`) if any existing `family_id` value maps to tokens with more than one distinct `user_id`, or if any token remains with `NULL family_id` after backfill.
+   - **Classification note (`INT-10`):** the `REVOKED` outcome when `BOOL_AND(revoked_at IS NULL)` is false matches frozen physical design §13.1 verbatim; confirmed not a defect, retained unchanged pending any versioned clarification.
 3. **Orphan check:** verify zero `refresh_tokens.family_id` values lack a matching `refresh_token_families.id` and zero `family ↔ user` mismatches; abort otherwise.
 4. **Add FK (NOT VALID → VALIDATE):**
    - `ALTER TABLE public.refresh_tokens ADD CONSTRAINT fk_refresh_tokens_family FOREIGN KEY (family_id) REFERENCES public.refresh_token_families(id) ON DELETE RESTRICT NOT VALID;`
@@ -128,27 +131,37 @@ LIMIT 1
 - `REVOKE ALL ON FUNCTION auth.resolve_tenant_membership(UUID, UUID) FROM PUBLIC, app_owner, app_event_consumer, app_platform_runtime, app_outbox_relay, app_maintenance, app_controlled_writer, sec_compliance_auditor, kms_registry_provisioner;`
 - `GRANT EXECUTE ON FUNCTION auth.resolve_tenant_membership(UUID, UUID) TO app_runtime;`
 
-### 5.3 Execution Prerequisite / Open Gate 2 Risk #1 (`MD-03` ownership-handoff mechanics)
+### 5.3 Execution Prerequisite — `D-01=A` Conditionally Approved (Separate Protected Change Required)
 
-PostgreSQL requires the executing role (`app_owner`, via `svc_migrator_login`) to be able to `SET ROLE` to the new owning role to execute `ALTER FUNCTION ... OWNER TO sec_trust_anchor_owner`; bootstrap `002` creates both roles `NOLOGIN NOINHERIT` and does **not** grant `sec_trust_anchor_owner` membership to `app_owner`/`svc_migrator_login`. Therefore, before materialization, Gate 2 must approve exactly one executable mechanism:
+PostgreSQL requires the executing role (`svc_migrator_login → SET LOCAL ROLE app_owner`) to have the `SET` capability on the new owning role (i.e. be a member of `sec_trust_anchor_owner`) to execute `ALTER FUNCTION ... OWNER TO sec_trust_anchor_owner`; bootstrap `002` creates both roles `NOLOGIN NOINHERIT` and grants **no** `sec_trust_anchor_owner` membership to `app_owner`/`svc_migrator_login`. Checkpoint 1 / Report 27 **conditionally approved `D-01=A`** as the design direction:
 
-- **Option A (recommended for review):** add an approved, narrowly scoped role-membership grant (`GRANT sec_trust_anchor_owner TO app_owner` with `INHERIT FALSE`, `SET TRUE` only within a versioned bootstrap change) used solely for ownership handoff; or
-- **Option B:** move `auth.resolve_tenant_membership` creation/handoff to a future security-owned Stage A migration executed as `sec_trust_anchor_owner`; or
-- **Option C:** change ownership to `app_owner` (rejected unless security boundary is re-approved — contradicts `MD-03`).
+- **Selected contract (`D-01=A`):** add an approved, narrowly scoped role-membership grant in a **separate protected versioned bootstrap change** (not applied in S5):
+  - `GRANT sec_trust_anchor_owner TO app_owner WITH INHERIT FALSE, SET TRUE;`
+  - Exact PostgreSQL 18 syntax (`GRANT ... WITH INHERIT FALSE, SET TRUE` / catalog attribute verification) must be verified at materialization; only `SET` capability is intended and **no object inheritance** is permitted.
+  - Used solely for the `auth.resolve_tenant_membership` ownership handoff by `svc_migrator_login → SET LOCAL ROLE app_owner`; no broader membership or runtime use; no `BYPASSRLS`.
+  - The separate protected change must preserve bootstrap `002`'s role attributes (`sec_trust_anchor_owner` and `app_owner` remain `NOLOGIN NOINHERIT`), include rollback instructions (revoke membership only after ownership handoff/rollback governance is settled and never after dependent objects are left inconsistent), and fail-closed catalog assertions (membership has `INHERIT FALSE`, `SET TRUE`, no admin/object inheritance widening; final `pg_proc.proowner` is `sec_trust_anchor_owner`).
+- **Unselected alternatives retained for history:** Option B (security-owned Stage A migration/handoff executed as `sec_trust_anchor_owner`) and Option C (change ownership to `app_owner`, which contradicts `MD-03` unless reapproved) are **not selected** and require a new decision if raised. No silent fallback among options is permitted.
 
-No bootstrap or `002` role grant is changed in Phase 2. The function body above is fixed; only the ownership handoff mechanism is open. The implemented `002` SQL must include a catalog assertion that final `pg_proc.proowner` is `sec_trust_anchor_owner` and `prosecdef = true`, `proconfig` includes `search_path=pg_catalog, pg_temp`, and ACLs match exactly.
+No bootstrap or `002` role grant is changed in Phase 2/S5. The function body above is fixed. The implemented `002` SQL must include fail-closed catalog assertions that final `pg_proc.proowner` is `sec_trust_anchor_owner`, `prosecdef = true`, `proconfig` includes `search_path=pg_catalog, pg_temp`, exact ACLs match, and the approved protected membership handoff was applied (`INHERIT FALSE`, `SET TRUE`, no `BYPASSRLS`); it must abort before DDL/audit row if the protected change is absent or broader than approved. `B-SEC-02` confirmation remains pending.
 
-### 5.4 Resolver Owner Read-Path Defect and Preflight (Blocking Gate 2 Decision)
+### 5.4 Resolver Owner Read-Path Defect and Preflight — `D-02=R1` Conditionally Approved (Separate Protected Change Required)
 
 **Confirmed defect (evidence-derived):** `auth.resolve_tenant_membership` is specified as `SECURITY DEFINER` owned by `sec_trust_anchor_owner`. At execution, the function's SQL reads `public.tenant_memberships` and `public.school_tenants` with the privileges and RLS context of the function owner (`sec_trust_anchor_owner`), not the caller. Current bootstrap `002` grants `sec_trust_anchor_owner` only schema `USAGE, CREATE` on `auth` and defines all group roles `NOLOGIN NOINHERIT`; it grants **no table `SELECT` privilege** and no RLS policy on those two `public` tables. Proposed `001` assigns those tables to `app_owner`, revokes runtime grants from `PUBLIC`/non-owner roles, and applies `ENABLE` + `FORCE ROW LEVEL SECURITY` with tenant-predicate policies only for runtime-style roles. Consequences without an approved correction: the resolver fails with `42501` permission denied (missing table `SELECT`) or, if only ACL were added, returns zero rows because no RLS policy exists for `sec_trust_anchor_owner`; either outcome breaks session/tenant membership validation and login/authentication paths. `app_owner` is also not the resolver owner, and `FORCE RLS` means ownership of the tables does not create an implicit bypass.
 
-**Minimum Gate 2 decisions required (no change is applied in Phase 2):**
+**Conditionally approved read-path contract (`D-02=R1`, Report 27; separate protected versioned bootstrap/`001` change required — not applied in S5):**
 
-- **Resolver read-path option R1 (narrow bootstrap/RLS grant):** approve a versioned bootstrap/`001` change granting `sec_trust_anchor_owner` column-scoped `SELECT` only on `public.tenant_memberships (id, user_id, school_id, status)` and `public.school_tenants (id, status)` plus explicit `SELECT` RLS policies on those exact columns/tables for `sec_trust_anchor_owner` (the function's `WHERE tm.user_id = p_user_id AND tm.school_id = p_school_id` / join predicate remains the row filter; `sec_trust_anchor_owner` is `NOLOGIN`, no tenant table DML). The exact policy predicate/security review must be approved; no permissive bypass (`BYPASSRLS`) is proposed.
-- **Resolver read-path option R2 (controlled helper/owner path):** keep direct table privileges revoked from `sec_trust_anchor_owner` and route the lookup through a separately approved, non-user-callable controlled helper/security-boundary contract that enforces the same `(p_user_id, p_school_id)` predicate; requires an explicit approved design/grants and a versioned change to `001`/bootstrap.
-- **Resolver read-path option R3 (change function owner):** change ownership to `app_owner` (or another role with an approved read path) — rejected unless `MD-03` security-boundary ownership is explicitly reapproved.
+- **Selected option R1:** approve a versioned bootstrap/`001` change granting `sec_trust_anchor_owner` column-scoped `SELECT` **only** on:
+  - `GRANT SELECT (id, user_id, school_id, status) ON public.tenant_memberships TO sec_trust_anchor_owner;`
+  - `GRANT SELECT (id, status) ON public.school_tenants TO sec_trust_anchor_owner;`
+- Plus explicit `FOR SELECT` RLS policies **scoped to `sec_trust_anchor_owner` only** with `USING (true)` on exactly those two tables:
+  - `CREATE POLICY pol_tenant_memberships_trust_anchor_select ON public.tenant_memberships FOR SELECT TO sec_trust_anchor_owner USING (true);`
+  - `CREATE POLICY pol_school_tenants_trust_anchor_select ON public.school_tenants FOR SELECT TO sec_trust_anchor_owner USING (true);`
+- The resolver's own `WHERE tm.user_id = p_user_id AND tm.school_id = p_school_id` / join predicate remains the row filter. `USING (true)` is the only viable R1 predicate here because resolution runs at login before any tenant context exists; a tenant-predicated policy (`school_id = current_setting('app.current_tenant_id')`) fails closed to zero rows on every login/resolver call. This is acceptable only because `sec_trust_anchor_owner` is `NOLOGIN NOINHERIT` and receives only those exact columns `SELECT` (no table-wide `SELECT`, no write/other-table privilege, no `BYPASSRLS`); no permissive bypass is granted. The separate protected change must record exact grant/policy names, rollback, and assertions; no broader policy is approved.
+- **Unselected alternatives retained for history:** **R2** (controlled helper/owner path with direct table privileges revoked from `sec_trust_anchor_owner`) and **R3** (change function owner; contradicts `MD-03` unless reapproved) are **not selected** and require a new approval if raised. No silent fallback between options is permitted.
 
-**Fail-closed preflight for materialized `002`:** before committing `002`, assert (catalog `pg_proc`/`pg_class`/`pg_policies`/`has_table_privilege` checks) that (a) the final resolver owner is `sec_trust_anchor_owner`, `prosecdef = true`, fixed `search_path`, and ACLs match §5.2; (b) that owner has the approved effective read path (required column/table `SELECT` and matching RLS policy/helper) on both `public.tenant_memberships` and `public.school_tenants`; and (c) no forbidden table DML or `BYPASSRLS` was granted. If any check fails, `002` must abort (`42501`/`23514`) before inserting its audit row; it must never silently leave a nonfunctional resolver or silently reassign ownership. This preflight depends on the Gate 2 decisions in §5.3 and §5.4; no bootstrap/`001` SQL is altered in Phase 2.
+**Mandatory prerequisites still pending:** (1) separate protected versioned bootstrap/`001` change proposal/approval/implementation for `D-01=A` and `D-02=R1`; (2) `B-SEC-02` security/DBA owner confirmation; (3) exact PostgreSQL 18 syntax verification at materialization. None has been performed in S5.
+
+**Fail-closed preflight for materialized `002`:** before committing `002`, assert (catalog `pg_proc`/`pg_class`/`pg_policies`/`has_table_privilege`/`pg_auth_members` checks) that (a) the final resolver owner is `sec_trust_anchor_owner`, `prosecdef = true`, fixed `search_path`, and ACLs match §5.2; (b) the `D-01=A` membership grant is present with `INHERIT FALSE` and `SET TRUE` only (no object inheritance/admin widening, no `BYPASSRLS`); (c) that owner has **exactly** the R1 column-scoped `SELECT` grants on `tenant_memberships (id, user_id, school_id, status)`/`school_tenants (id, status)` and **exactly** the two named `FOR SELECT` `USING (true)` policies scoped to `sec_trust_anchor_owner`, verified by `pg_policies` (plus no table-wide `SELECT`, DML, or other policy); and (d) no forbidden table DML, broader `USING (true)` policy on other tables/roles, or `BYPASSRLS` was granted. If any check fails (including missing protected change or `B-SEC-02` record), `002` must abort (`42501`/`23514`) before inserting its audit row; it must never silently leave a nonfunctional resolver or silently reassign ownership. No bootstrap/`001` SQL is altered in Phase 2/S5.
 
 ---
 
@@ -156,7 +169,7 @@ No bootstrap or `002` role grant is changed in Phase 2. The function body above 
 
 - No new triggers/functions other than `auth.resolve_tenant_membership`; no triggers on `refresh_token_families` required by approved design (optional `updated_at` maintenance remains application responsibility).
 - No `school_id` on `refresh_token_families` (global by design); no tenant RLS on session family table.
-- `002` does not itself modify bootstrap privileges or `001` table grants/RLS policies; if Gate 2 approves §5.4 resolver read-path R1, the corresponding narrow bootstrap/`001` change is a separate versioned authorization. Until then the resolver read-path defect remains blocking (see §5.4 preflight).
+- `002` does not itself modify bootstrap privileges or `001` table grants/RLS policies. Checkpoint 1 conditionally approved `D-01=A` and `D-02=R1` as design directions; the corresponding narrow bootstrap/`001`/membership changes require a **separate protected versioned change** approved and implemented before materialization. Until that protected change and `B-SEC-02` are recorded, the resolver read-path prereq remains unmet and materialization is blocked (see §5.4 preflight).
 - No changes to `auth.kms_evidence_verification_keys`, `auth.verify_kms_evidence_*`, or any Stage A object.
 - No `internal_migrations.migration_batch_progress` creation here (owned by `001`).
 
@@ -203,11 +216,12 @@ Runner `liveFingerprint()` must observe `FP_DB_CHG_002` after `002` commits.
 
 - Requirements: `FR-ERP-001` (membership resolution boundary), `FR-ERP-002` (global identity/session families), `NFR-005`/`NFR-007` (security/audit posture), `NFR-001` (soundness of tenant boundary).
 - `auth_lookup_owner` references in derived notes (`.agent/modules/iam.md`) are stale after `MD-03`; they are not design authority and must be reconciled by a future documentation change, not by this baseline.
-- **Open items requiring explicit Gate 2/user approval before materialization:**
-  1. **Ownership handoff (§5.3):** choose Option A (narrow bootstrap role-membership grant), Option B (Stage A security-owned migration/handoff), or Option C (ownership change; requires reapproval of `MD-03`). No grant/SQL is applied in Phase 2.
-  2. **Resolver owner read path (§5.4):** approve R1 (column-scoped bootstrap/`001` SELECT + explicit RLS policy for `sec_trust_anchor_owner`), R2 (approved controlled helper/owner path), or R3 (ownership change); current bootstrap `002` + proposed `001` FORCE RLS leaves the `SECURITY DEFINER` resolver unable to read `public.tenant_memberships`/`public.school_tenants` (`42501` or zero rows). Minimum input needed: chosen option, exact granted columns/policy predicate or helper contract, and owning bootstrap/`001` versioned change.
-  3. Whether to add RLS on global `refresh_token_families` (currently no RLS, grant/application-controlled; open confirmation).
+- **Decision status and remaining items before materialization:**
+  1. **Ownership handoff (§5.3) — conditionally approved `D-01=A`:** design direction is the narrow protected versioned bootstrap membership grant `GRANT sec_trust_anchor_owner TO app_owner WITH INHERIT FALSE, SET TRUE;` used solely for ownership handoff. Still pending: separate protected versioned change proposal/approval/implementation, exact PG 18 syntax verification, rollback/catalog assertions, and `B-SEC-02` confirmation. Options B/C are not selected. No grant/SQL is applied in S5.
+  2. **Resolver owner read path (§5.4) — conditionally approved `D-02=R1`:** exact column-scoped grants and two scoped `FOR SELECT` `USING (true)` policies are recorded in §5.4/`001` §9.3. Still pending: separate protected versioned `001`/bootstrap change proposal/approval/implementation (including fail-closed assertions rejecting broader grants/policies/`BYPASSRLS`), exact PG 18 verification, and `B-SEC-02` confirmation. Options R2/R3 are not selected.
+  3. Whether to add RLS on global `refresh_token_families` (currently no RLS, grant/application-controlled; not part of Batch B decision; remains pending owner confirmation).
   4. Exact `update` semantics/trigger for `updated_at` (currently application responsibility).
   5. Production `CREATE INDEX CONCURRENTLY` staging guidance remains under future materialization/runbook authority.
-- Materialized `002` must fail closed on any absent approval/preflight check above (`42501`/`23514`) before writing the audit row; it must not fabricate the read path or owner handoff.
-- No SQL file, manifest digest, P1 blocker change, or runtime execution in Phase 2.
+  6. `002` remains `PROPOSED — PENDING APPROVAL`; Gate 2 approval, Runbook v1.11 approval, `AUTH-01`, and `AUTH-02` remain not granted/not authorized.
+- Materialized `002` must fail closed on any absent protected change, approval/preflight check, or `B-SEC-02` record above (`42501`/`23514`) before writing the audit row; it must not fabricate the read path or owner handoff.
+- No SQL file, manifest digest, P1 blocker change, or runtime execution in Phase 2/S5.
