@@ -1,0 +1,104 @@
+=== W0-D1 KMS Stage 1 Static Verification Log (sanitized; no secret values) ===
+timestamp_utc=2026-12-25T06:41:34Z
+
+--- Required Stage 1 artifacts ---
+exists=true lines=576 path=docs/05-implementation/kms-local-service-specification.proposed.md
+exists=true lines=243 path=.agent/tasks/wave-0-kms-stage1-findings-analysis.md
+exists=true lines=23 path=.agent/decisions/proposed-changes.md
+exists=true lines=59 path=.agent/decisions/change-requests/CR-KMS-001.md
+exists=true lines=57 path=.agent/decisions/change-requests/CR-KMS-002.md
+exists=true lines=62 path=.agent/decisions/change-requests/CR-KMS-003.md
+exists=true lines=61 path=.agent/decisions/change-requests/CR-KMS-004.md
+exists=true lines=63 path=.agent/decisions/change-requests/CR-KMS-005.md
+exists=true lines=56 path=.agent/decisions/change-requests/CR-KMS-006.md
+artifacts_missing=0
+
+--- Status / scope markers ---
+proposed_not_approved_present=True path=docs/05-implementation/kms-local-service-specification.proposed.md
+proposed_not_approved_present=True path=.agent/tasks/wave-0-kms-stage1-findings-analysis.md
+proposed_not_approved_present=True path=.agent/decisions/proposed-changes.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-001.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-002.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-003.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-004.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-005.md
+proposed_not_approved_present=True path=.agent/decisions/change-requests/CR-KMS-006.md
+proposal_withdrew_no_schema_change_claim=True
+
+--- Frozen/approved baselines not modified by Stage 1 (git status path check) ---
+git_changed=False path=docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md
+git_changed=False path=docs/05-implementation/local-and-ci-environment-blueprint.md
+git_changed=False path=docs/05-implementation/database-bootstrap-and-migration-runbook.md
+git_changed=False path=docs/06-testing/verification-and-test-harness-plan.md
+git_changed=False path=docs/05-implementation/coding-standards-and-contract-generation.md
+git_changed=False path=docs/05-implementation/repository-and-service-architecture.md
+git_changed=False path=docs/05-implementation/phase-4-implementation-strategy.md
+git_changed=False path=docs/03-system-architecture/phase-3-architecture-baseline.md
+
+--- Markdown link existence check (Stage 1 artifacts) ---
+markdown_links_checked=4
+markdown_links_broken=0
+
+--- Secret pattern scan (Stage 1 artifacts) ---
+pattern_hits_total=0
+pattern_private_key_block_hits=0
+pattern_aws_access_key_hits=0
+pattern_github_token_hits=0
+pattern_openai_style_key_hits=0
+
+--- Exact secret value leak scan (values never printed) ---
+exact_secret_values_extracted=14
+sensitive_env_keys_checked=10
+candidate_text_files_scanned=232
+leak_matches=0
+
+--- Host secret permissions (metadata only; contents not printed) ---
+mode=700 path=.secrets
+mode=600 path=.secrets/pgbouncer_userlist.txt
+mode=600 path=.secrets/pgsodium_root_key
+mode=600 path=.secrets/redis.acl
+
+--- Git status summary (names only; no commits/pushes performed) ---
+ M .agent/README.md
+ M .agent/context/infrastructure-overview.md
+ M .agent/decisions/active-constraints.md
+ M .agent/decisions/approved-decisions.md
+ M .agent/decisions/deferred-decisions.md
+ M .agent/decisions/proposed-changes.md
+ M .agent/references/wave-0-reference.md
+ M .agent/tasks/current-deliverable.md
+ M .agent/tasks/current-wave.md
+ M .agent/tasks/implementation-status.md
+ M .agent/tasks/task-registry.yaml
+ M .agent/tasks/wave-0-d1-remediation-report.md
+ M AGENTS.md
+ M docs/05-implementation/wave-0-deliverable-1-scaffold.md
+ M docs/09-project-management/change-log.md
+ M docs/09-project-management/decision-log.md
+ M docs/09-project-management/open-questions.md
+ M docs/10-documentation-management/approval-register.md
+ M docs/10-documentation-management/document-status-register.md
+ M docs/10-documentation-management/documentation-index.md
+ M docs/10-documentation-management/technical-review-history.md
+ M docs/10-documentation-management/version-history.md
+ M infra/docker-compose.yml
+ M infra/docker/postgres18-pgsodium.Dockerfile
+ M infra/pgbouncer/pgbouncer.ini
+ M scripts/init-local-secrets.sh
+ M scripts/verify-pg18-image.sh
+?? .agent/decisions/change-requests/
+?? .agent/instructions/phased-tooling-protocol.md
+?? .agent/tasks/evidence/
+?? .agent/tasks/wave-0-d1-corrective-verification-report.md
+?? .agent/tasks/wave-0-kms-stage1-findings-analysis.md
+?? docs/05-implementation/kms-local-service-specification.proposed.md
+?? infra/docker/container-secret-init.sh
+
+--- Runtime/implementation status (not run) ---
+migrations_executed=NOT RUN
+database_or_redis_commands=NOT RUN
+kms_service_or_token_created=NOT RUN
+migrations_or_DB_config_changed=NOT RUN
+commits=0
+pushes=0
+approval_status=PROPOSED — NOT APPROVED — NOT IMPLEMENTED

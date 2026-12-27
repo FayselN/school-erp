@@ -1,0 +1,61 @@
+# Root Docker build context exclusions (Compose contexts and verify-pg18-image.sh).
+# Never ship local secrets, environment files, VCS metadata, transcripts,
+# dependencies, or build/test/agent artifacts into an image build context.
+
+.git
+.gitignore
+.dockerignore
+
+# Local environment and generated secrets
+.env
+.env.*
+.secrets
+**/.secrets
+
+# Local transcripts (never read into build context)
+session_history.json
+**/session_history.json
+
+# Dependencies and package-manager caches
+node_modules
+**/node_modules
+.pnpm-store
+**/.pnpm-store
+.turbo
+**/.turbo
+
+# Build/test/coverage artifacts and logs
+dist
+**/dist
+build
+**/build
+coverage
+**/coverage
+.next
+**/.next
+out
+**/out
+*.tsbuildinfo
+**/*.tsbuildinfo
+*.log
+**/*.log
+
+# Agent/task evidence and derived temporary material
+.agent
+.agent/**
+tmp
+**/tmp
+.tmp
+**/.tmp
+
+# Local key/certificate material
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS/editor metadata
+.DS_Store
+Thumbs.db
+.idea
+.vscode

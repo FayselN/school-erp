@@ -1,5 +1,9 @@
 {
   "name": "@platform/tests-lint-boundaries",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test kms-isolation.test.mjs"
+  }
 }

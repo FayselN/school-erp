@@ -1,5 +1,21 @@
 {
   "name": "@platform/jcs-vectors",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/jcs.ts",
+    "./envelope": "./src/envelope.ts",
+    "./vectors": "./vectors/kms-envelopes.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test",
+    "test:unit": "node --test test/jcs.test.ts ../../tests/integration/kms-local/envelopes-jcs.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.7.2"
+  }
 }

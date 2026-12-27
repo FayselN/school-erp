@@ -1,0 +1,7 @@
+command=PG18_VERIFY_DOCKERFILE=/tmp/pg18-fail-hang.Dockerfile PG18_VERIFY_IMAGE_TAG=sp-pg18:verify-fail-hang PG18_VERIFY_CONTAINER_NAME=pg18-verify-fail-hang-test PG18_VERIFY_READY_TIMEOUT=5 bash scripts/verify-pg18-image.sh
+started_utc=2026-12-25T04:48:00Z
+ended_utc=2026-12-25T04:48:27Z
+exit_code=1
+elapsed_seconds=27
+leftover_failure_containers=0
+leftover_temp_dirs=0

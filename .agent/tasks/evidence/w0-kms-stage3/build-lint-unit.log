@@ -1,0 +1,851 @@
+=== W0 KMS Stage 3 Build/Lint/Typecheck/Unit Verification ===
+timestamp_utc=2026-12-26T08:06:35Z
+
+--- pnpm lint ---
+
+> school-platform-monorepo@ lint /home/faysel/02_projects/01_complete_fullstack/school-erp
+> turbo run lint
+
+turbo 2.3.3
+
+• Packages in scope: @platform/api, @platform/contracts, @platform/eslint-config, @platform/i18n, @platform/jcs-vectors, @platform/kms-adapter, @platform/kms-worker, @platform/maintenance-worker, @platform/outbox-relay, @platform/shared-types, @platform/tests-db-verification, @platform/tests-integration, @platform/tests-lint-boundaries, @platform/tests-ops-dr, @platform/tsconfig, @platform/web, @platform/worker
+• Running lint in 17 packages
+• Remote caching disabled
+@platform/jcs-vectors:lint: cache hit, replaying logs 7d01450321bd0f99
+@platform/jcs-vectors:lint: 
+@platform/jcs-vectors:lint: > @platform/jcs-vectors@0.0.0 lint /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:lint: > eslint src test
+@platform/jcs-vectors:lint: 
+@platform/jcs-vectors:build: cache hit, replaying logs 5765487bb04559cd
+@platform/jcs-vectors:build: 
+@platform/jcs-vectors:build: > @platform/jcs-vectors@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:build: > tsc -p tsconfig.json
+@platform/jcs-vectors:build: 
+@platform/kms-adapter:lint: cache hit, replaying logs 1f02366ff7502b82
+@platform/kms-adapter:lint: 
+@platform/kms-adapter:lint: > @platform/kms-adapter@0.0.0 lint /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:lint: > eslint src
+@platform/kms-adapter:lint: 
+@platform/kms-adapter:build: cache hit, replaying logs f3733d504054d569
+@platform/kms-adapter:build: 
+@platform/kms-adapter:build: > @platform/kms-adapter@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:build: > tsc -p tsconfig.json
+@platform/kms-adapter:build: 
+@platform/maintenance-worker:lint: cache hit, replaying logs b57b3ab3a3559383
+@platform/maintenance-worker:lint: 
+@platform/maintenance-worker:lint: > @platform/maintenance-worker@0.0.0 lint /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/maintenance-worker
+@platform/maintenance-worker:lint: > eslint src
+@platform/maintenance-worker:lint: 
+@platform/kms-worker:lint: cache hit, replaying logs 5a794e9beefd4f11
+@platform/kms-worker:lint: 
+@platform/kms-worker:lint: > @platform/kms-worker@0.0.0 lint /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/kms-worker
+@platform/kms-worker:lint: > eslint src
+@platform/kms-worker:lint: 
+
+ Tasks:    6 successful, 6 total
+Cached:    6 cached, 6 total
+  Time:    123ms >>> FULL TURBO
+
+pnpm_lint_exit=0
+
+--- pnpm typecheck ---
+
+> school-platform-monorepo@ typecheck /home/faysel/02_projects/01_complete_fullstack/school-erp
+> turbo run typecheck
+
+turbo 2.3.3
+
+• Packages in scope: @platform/api, @platform/contracts, @platform/eslint-config, @platform/i18n, @platform/jcs-vectors, @platform/kms-adapter, @platform/kms-worker, @platform/maintenance-worker, @platform/outbox-relay, @platform/shared-types, @platform/tests-db-verification, @platform/tests-integration, @platform/tests-lint-boundaries, @platform/tests-ops-dr, @platform/tsconfig, @platform/web, @platform/worker
+• Running typecheck in 17 packages
+• Remote caching disabled
+@platform/jcs-vectors:typecheck: cache hit, replaying logs 35894c1f1131781b
+@platform/jcs-vectors:typecheck: 
+@platform/jcs-vectors:typecheck: > @platform/jcs-vectors@0.0.0 typecheck /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:typecheck: > tsc -p tsconfig.json --noEmit
+@platform/jcs-vectors:typecheck: 
+@platform/jcs-vectors:build: cache hit, replaying logs 5765487bb04559cd
+@platform/jcs-vectors:build: 
+@platform/jcs-vectors:build: > @platform/jcs-vectors@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:build: > tsc -p tsconfig.json
+@platform/jcs-vectors:build: 
+@platform/kms-adapter:typecheck: cache hit, replaying logs a31cea80ab0bcdf6
+@platform/kms-adapter:typecheck: 
+@platform/kms-adapter:typecheck: > @platform/kms-adapter@0.0.0 typecheck /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:typecheck: > tsc -p tsconfig.json --noEmit
+@platform/kms-adapter:typecheck: 
+@platform/kms-adapter:build: cache hit, replaying logs f3733d504054d569
+@platform/kms-adapter:build: 
+@platform/kms-adapter:build: > @platform/kms-adapter@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:build: > tsc -p tsconfig.json
+@platform/kms-adapter:build: 
+@platform/maintenance-worker:typecheck: cache hit, replaying logs feed0ad2acc0d515
+@platform/maintenance-worker:typecheck: 
+@platform/maintenance-worker:typecheck: > @platform/maintenance-worker@0.0.0 typecheck /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/maintenance-worker
+@platform/maintenance-worker:typecheck: > tsc -p tsconfig.json --noEmit
+@platform/maintenance-worker:typecheck: 
+@platform/kms-worker:typecheck: cache hit, replaying logs 9c174ab2108b49b2
+@platform/kms-worker:typecheck: 
+@platform/kms-worker:typecheck: > @platform/kms-worker@0.0.0 typecheck /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/kms-worker
+@platform/kms-worker:typecheck: > tsc -p tsconfig.json --noEmit
+@platform/kms-worker:typecheck: 
+
+ Tasks:    6 successful, 6 total
+Cached:    6 cached, 6 total
+  Time:    129ms >>> FULL TURBO
+
+pnpm_typecheck_exit=0
+
+--- pnpm test:unit ---
+
+> school-platform-monorepo@ test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp
+> turbo run test:unit
+
+turbo 2.3.3
+
+• Packages in scope: @platform/api, @platform/contracts, @platform/eslint-config, @platform/i18n, @platform/jcs-vectors, @platform/kms-adapter, @platform/kms-worker, @platform/maintenance-worker, @platform/outbox-relay, @platform/shared-types, @platform/tests-db-verification, @platform/tests-integration, @platform/tests-lint-boundaries, @platform/tests-ops-dr, @platform/tsconfig, @platform/web, @platform/worker
+• Running test:unit in 17 packages
+• Remote caching disabled
+@platform/jcs-vectors:build: cache hit, replaying logs 5765487bb04559cd
+@platform/jcs-vectors:build: 
+@platform/jcs-vectors:build: > @platform/jcs-vectors@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:build: > tsc -p tsconfig.json
+@platform/jcs-vectors:build: 
+@platform/jcs-vectors:test:unit: cache hit, replaying logs 25803a5d31556d53
+@platform/jcs-vectors:test:unit: 
+@platform/jcs-vectors:test:unit: > @platform/jcs-vectors@0.0.0 test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+@platform/jcs-vectors:test:unit: > node --test test/jcs.test.ts
+@platform/jcs-vectors:test:unit: 
+@platform/jcs-vectors:test:unit: TAP version 13
+@platform/jcs-vectors:test:unit: # Subtest: JCS vectors match deterministic canonical bytes
+@platform/jcs-vectors:test:unit: ok 1 - JCS vectors match deterministic canonical bytes
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 4.201394
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: # Subtest: JCS rejects non-JSON values and round-trips JSON input
+@platform/jcs-vectors:test:unit: ok 2 - JCS rejects non-JSON values and round-trips JSON input
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 1.191701
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: # Subtest: request envelope vector verifies and exact base64 is bound
+@platform/jcs-vectors:test:unit: ok 3 - request envelope vector verifies and exact base64 is bound
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 9.90823
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: # Subtest: evidence and failure vectors are domain separated and schema separated
+@platform/jcs-vectors:test:unit: ok 4 - evidence and failure vectors are domain separated and schema separated
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 6.287926
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: # Subtest: builder helpers reproduce exact fixture signatures
+@platform/jcs-vectors:test:unit: ok 5 - builder helpers reproduce exact fixture signatures
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 0.959059
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: # Subtest: strict payload validation rejects invalid UUIDv7, timestamps, and extra fields
+@platform/jcs-vectors:test:unit: ok 6 - strict payload validation rejects invalid UUIDv7, timestamps, and extra fields
+@platform/jcs-vectors:test:unit:   ---
+@platform/jcs-vectors:test:unit:   duration_ms: 1.095162
+@platform/jcs-vectors:test:unit:   type: 'test'
+@platform/jcs-vectors:test:unit:   ...
+@platform/jcs-vectors:test:unit: 1..6
+@platform/jcs-vectors:test:unit: # tests 6
+@platform/jcs-vectors:test:unit: # suites 0
+@platform/jcs-vectors:test:unit: # pass 6
+@platform/jcs-vectors:test:unit: # fail 0
+@platform/jcs-vectors:test:unit: # cancelled 0
+@platform/jcs-vectors:test:unit: # skipped 0
+@platform/jcs-vectors:test:unit: # todo 0
+@platform/jcs-vectors:test:unit: # duration_ms 587.570745
+@platform/kms-adapter:test:unit: cache hit, replaying logs 3e90ce6420e23dee
+@platform/kms-adapter:test:unit: 
+@platform/kms-adapter:test:unit: > @platform/kms-adapter@0.0.0 test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:test:unit: > node --test ../../tests/integration/kms-local/auth-public-key.test.mjs ../../tests/integration/kms-local/operations-lifecycle.test.mjs
+@platform/kms-adapter:test:unit: 
+@platform/kms-adapter:test:unit: TAP version 13
+@platform/kms-adapter:test:unit: # Subtest: missing, malformed and unknown bearer tokens fail 401 with generic error
+@platform/kms-adapter:test:unit: ok 1 - missing, malformed and unknown bearer tokens fail 401 with generic error
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 558.203072
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: maintenance-worker allowlist is limited to request Sign and evidence GetPublicKey
+@platform/kms-adapter:test:unit: ok 2 - maintenance-worker allowlist is limited to request Sign and evidence GetPublicKey
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 411.165933
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: kms-worker allowlist permits evidence Sign and target lifecycle only
+@platform/kms-adapter:test:unit: ok 3 - kms-worker allowlist permits evidence Sign and target lifecycle only
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 223.648239
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: GetPublicKey returns only 32-byte public material and verifies real signatures
+@platform/kms-adapter:test:unit: ok 4 - GetPublicKey returns only 32-byte public material and verifies real signatures
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 41.699845
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: wrong-purpose and unknown key errors are generic 403/404 without state side effects
+@platform/kms-adapter:test:unit: ok 5 - wrong-purpose and unknown key errors are generic 403/404 without state side effects
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 73.732767
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: Sign produces real Ed25519 signatures that reject altered message/key/signature
+@platform/kms-adapter:test:unit: ok 6 - Sign produces real Ed25519 signatures that reject altered message/key/signature
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 376.275579
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: strict JSON, base64, size and messageType validation
+@platform/kms-adapter:test:unit: ok 7 - strict JSON, base64, size and messageType validation
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 502.565848
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: DescribeKey returns metadata only and lifecycle transitions are enforced
+@platform/kms-adapter:test:unit: ok 8 - DescribeKey returns metadata only and lifecycle transitions are enforced
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 347.79483
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: # Subtest: fault injection is disabled by default and maps documented modes only in local env
+@platform/kms-adapter:test:unit: ok 9 - fault injection is disabled by default and maps documented modes only in local env
+@platform/kms-adapter:test:unit:   ---
+@platform/kms-adapter:test:unit:   duration_ms: 80.370739
+@platform/kms-adapter:test:unit:   type: 'test'
+@platform/kms-adapter:test:unit:   ...
+@platform/kms-adapter:test:unit: 1..9
+@platform/kms-adapter:test:unit: # tests 9
+@platform/kms-adapter:test:unit: # suites 0
+@platform/kms-adapter:test:unit: # pass 9
+@platform/kms-adapter:test:unit: # fail 0
+@platform/kms-adapter:test:unit: # cancelled 0
+@platform/kms-adapter:test:unit: # skipped 0
+@platform/kms-adapter:test:unit: # todo 0
+@platform/kms-adapter:test:unit: # duration_ms 1933.741609
+@platform/kms-adapter:build: cache hit, replaying logs f3733d504054d569
+@platform/kms-adapter:build: 
+@platform/kms-adapter:build: > @platform/kms-adapter@0.0.0 build /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/kms-adapter
+@platform/kms-adapter:build: > tsc -p tsconfig.json
+@platform/kms-adapter:build: 
+@platform/maintenance-worker:test:unit: cache miss, executing 7a42fd16c457cb7b
+@platform/kms-worker:test:unit: cache miss, executing 49f3175f67b39d84
+@platform/kms-worker:test:unit: 
+@platform/kms-worker:test:unit: > @platform/kms-worker@0.0.0 test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/kms-worker
+@platform/kms-worker:test:unit: > node --test ../../tests/integration/kms-local/worker-replay.test.mjs ../../tests/integration/kms-local/startup-config.test.mjs
+@platform/kms-worker:test:unit: 
+@platform/maintenance-worker:test:unit: 
+@platform/maintenance-worker:test:unit: > @platform/maintenance-worker@0.0.0 test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp/apps/maintenance-worker
+@platform/maintenance-worker:test:unit: > node --test ../../tests/integration/kms-local/worker-replay.test.mjs ../../tests/integration/kms-protocol/end-to-end.test.mjs
+@platform/maintenance-worker:test:unit: 
+@platform/kms-worker:test:unit: TAP version 13
+@platform/maintenance-worker:test:unit: TAP version 13
+@platform/kms-worker:test:unit: # Subtest: KMS_ENV must be exactly local-dev-only
+@platform/kms-worker:test:unit: ok 1 - KMS_ENV must be exactly local-dev-only
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 5.880345
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: config rejects forbidden DB/Redis/cloud/provider environment variables
+@platform/kms-worker:test:unit: ok 2 - config rejects forbidden DB/Redis/cloud/provider environment variables
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 2.362449
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: config validates port and bind host
+@platform/kms-worker:test:unit: ok 3 - config validates port and bind host
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 1.916738
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: token files require secure modes, existence, minimum length and distinct tokens
+@platform/kms-worker:test:unit: ok 4 - token files require secure modes, existence, minimum length and distinct tokens
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 2.394222
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: CSPRNG/key generation failure aborts startup fail-closed
+@platform/kms-worker:test:unit: ok 5 - CSPRNG/key generation failure aborts startup fail-closed
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 1.87883
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: healthz exposes no secret fields and server binds only explicit local host
+@platform/kms-worker:test:unit: ok 6 - healthz exposes no secret fields and server binds only explicit local host
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 123.32931
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: restart destroys in-memory state and generated keys differ
+@platform/kms-worker:test:unit: ok 7 - restart destroys in-memory state and generated keys differ
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 20.260219
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: createKmsServer refuses non-local config or fault mode
+@platform/kms-worker:test:unit: ok 8 - createKmsServer refuses non-local config or fault mode
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 18.593322
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: worker TTL floors, defaults and strict env validation
+@platform/maintenance-worker:test:unit: ok 1 - worker TTL floors, defaults and strict env validation
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 29.688033
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+@platform/maintenance-worker:test:unit: ok 2 - request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 2.627474
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: concurrent duplicate request claims yield one owner and one rejection
+@platform/maintenance-worker:test:unit: ok 3 - concurrent duplicate request claims yield one owner and one rejection
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 0.550312
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: replay Redis errors, timeouts and unexpected responses fail closed
+@platform/maintenance-worker:test:unit: ok 4 - replay Redis errors, timeouts and unexpected responses fail closed
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 1.418655
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: failure replay claim uses exact maint-worker namespace and 905s floor
+@platform/maintenance-worker:test:unit: ok 5 - failure replay claim uses exact maint-worker namespace and 905s floor
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 0.84737
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+@platform/maintenance-worker:test:unit: ok 6 - kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 19.049641
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: kms-worker success/failure result delivery is separated from KMS operation errors
+@platform/maintenance-worker:test:unit: ok 7 - kms-worker success/failure result delivery is separated from KMS operation errors
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 8.476543
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: failure envelopes never reach PostgreSQL transition functions
+@platform/maintenance-worker:test:unit: ok 8 - failure envelopes never reach PostgreSQL transition functions
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 1.593192
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+@platform/maintenance-worker:test:unit: ok 9 - maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 8.641596
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: worker TTL floors, defaults and strict env validation
+@platform/kms-worker:test:unit: ok 9 - worker TTL floors, defaults and strict env validation
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 13.94213
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+@platform/kms-worker:test:unit: ok 10 - request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 1.533977
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: concurrent duplicate request claims yield one owner and one rejection
+@platform/kms-worker:test:unit: ok 11 - concurrent duplicate request claims yield one owner and one rejection
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 0.305733
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: replay Redis errors, timeouts and unexpected responses fail closed
+@platform/kms-worker:test:unit: ok 12 - replay Redis errors, timeouts and unexpected responses fail closed
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 0.803017
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: failure replay claim uses exact maint-worker namespace and 905s floor
+@platform/kms-worker:test:unit: ok 13 - failure replay claim uses exact maint-worker namespace and 905s floor
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 0.47167
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+@platform/kms-worker:test:unit: ok 14 - kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 7.989305
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: kms-worker success/failure result delivery is separated from KMS operation errors
+@platform/kms-worker:test:unit: ok 15 - kms-worker success/failure result delivery is separated from KMS operation errors
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 5.573437
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: failure envelopes never reach PostgreSQL transition functions
+@platform/kms-worker:test:unit: ok 16 - failure envelopes never reach PostgreSQL transition functions
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 1.070343
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/kms-worker:test:unit: # Subtest: maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+@platform/kms-worker:test:unit: ok 17 - maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+@platform/kms-worker:test:unit:   ---
+@platform/kms-worker:test:unit:   duration_ms: 5.353823
+@platform/kms-worker:test:unit:   type: 'test'
+@platform/kms-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: full SCHEDULE workflow: request sign -> kms verify/claim -> local op/sign -> evidence verify/claim -> DB transition
+@platform/maintenance-worker:test:unit: ok 10 - full SCHEDULE workflow: request sign -> kms verify/claim -> local op/sign -> evidence verify/claim -> DB transition
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 80.12911
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/kms-worker:test:unit: 1..17
+@platform/kms-worker:test:unit: # tests 17
+@platform/kms-worker:test:unit: # suites 0
+@platform/kms-worker:test:unit: # pass 17
+@platform/kms-worker:test:unit: # fail 0
+@platform/kms-worker:test:unit: # cancelled 0
+@platform/kms-worker:test:unit: # skipped 0
+@platform/kms-worker:test:unit: # todo 0
+@platform/kms-worker:test:unit: # duration_ms 1069.086655
+@platform/maintenance-worker:test:unit: # Subtest: CANCEL workflow succeeds before effective time and preserves DB ALREADY_CANCELLED mapping
+@platform/maintenance-worker:test:unit: ok 11 - CANCEL workflow succeeds before effective time and preserves DB ALREADY_CANCELLED mapping
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 61.199315
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: retryable failure emits FAILED envelope, claims failure replay, retries with fresh requestId and never touches DB
+@platform/maintenance-worker:test:unit: ok 12 - retryable failure emits FAILED envelope, claims failure replay, retries with fresh requestId and never touches DB
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 39.180324
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: KMS_KEY_ALREADY_DELETED triggers fresh reconciliation request, then describe/destroy evidence applies
+@platform/maintenance-worker:test:unit: ok 13 - KMS_KEY_ALREADY_DELETED triggers fresh reconciliation request, then describe/destroy evidence applies
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 34.737525
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: queue tamper/deletion: tampered envelope dead-letters and unbound/timed-out pending reconciles with fresh requests
+@platform/maintenance-worker:test:unit: ok 14 - queue tamper/deletion: tampered envelope dead-letters and unbound/timed-out pending reconciles with fresh requests
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 24.268679
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: kms-worker has no DB/Redis cross-service credentials and rejects forbidden env
+@platform/maintenance-worker:test:unit: ok 15 - kms-worker has no DB/Redis cross-service credentials and rejects forbidden env
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 4.791332
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: # Subtest: E1b provisioning script fetches only public material and validates dry-run without DB or secret output
+@platform/maintenance-worker:test:unit: ok 16 - E1b provisioning script fetches only public material and validates dry-run without DB or secret output
+@platform/maintenance-worker:test:unit:   ---
+@platform/maintenance-worker:test:unit:   duration_ms: 108.630586
+@platform/maintenance-worker:test:unit:   type: 'test'
+@platform/maintenance-worker:test:unit:   ...
+@platform/maintenance-worker:test:unit: 1..16
+@platform/maintenance-worker:test:unit: # tests 16
+@platform/maintenance-worker:test:unit: # suites 0
+@platform/maintenance-worker:test:unit: # pass 16
+@platform/maintenance-worker:test:unit: # fail 0
+@platform/maintenance-worker:test:unit: # cancelled 0
+@platform/maintenance-worker:test:unit: # skipped 0
+@platform/maintenance-worker:test:unit: # todo 0
+@platform/maintenance-worker:test:unit: # duration_ms 1337.167913
+
+ Tasks:    6 successful, 6 total
+Cached:    4 cached, 6 total
+  Time:    2.116s 
+
+pnpm_test_unit_exit=0
+
+--- Direct kms-local integration suite ---
+TAP version 13
+# Subtest: missing, malformed and unknown bearer tokens fail 401 with generic error
+ok 1 - missing, malformed and unknown bearer tokens fail 401 with generic error
+  ---
+  duration_ms: 95.285821
+  type: 'test'
+  ...
+# Subtest: maintenance-worker allowlist is limited to request Sign and evidence GetPublicKey
+ok 2 - maintenance-worker allowlist is limited to request Sign and evidence GetPublicKey
+  ---
+  duration_ms: 70.0055
+  type: 'test'
+  ...
+# Subtest: kms-worker allowlist permits evidence Sign and target lifecycle only
+ok 3 - kms-worker allowlist permits evidence Sign and target lifecycle only
+  ---
+  duration_ms: 43.173773
+  type: 'test'
+  ...
+# Subtest: GetPublicKey returns only 32-byte public material and verifies real signatures
+ok 4 - GetPublicKey returns only 32-byte public material and verifies real signatures
+  ---
+  duration_ms: 15.898249
+  type: 'test'
+  ...
+# Subtest: wrong-purpose and unknown key errors are generic 403/404 without state side effects
+ok 5 - wrong-purpose and unknown key errors are generic 403/404 without state side effects
+  ---
+  duration_ms: 19.067047
+  type: 'test'
+  ...
+# Subtest: deterministic kmsreq.v1 bytes match JCS request vector
+ok 6 - deterministic kmsreq.v1 bytes match JCS request vector
+  ---
+  duration_ms: 6.344417
+  type: 'test'
+  ...
+# Subtest: deterministic v2 evidence bytes match JCS evidence vector
+ok 7 - deterministic v2 evidence bytes match JCS evidence vector
+  ---
+  duration_ms: 3.810951
+  type: 'test'
+  ...
+# Subtest: payload re-encoding invalidates the exact transmitted base64 signature
+ok 8 - payload re-encoding invalidates the exact transmitted base64 signature
+  ---
+  duration_ms: 3.601726
+  type: 'test'
+  ...
+# Subtest: prefix and purpose confusion is rejected by parsing, verification and schema
+ok 9 - prefix and purpose confusion is rejected by parsing, verification and schema
+  ---
+  duration_ms: 1.111258
+  type: 'test'
+  ...
+# Subtest: failure and evidence schemas are strictly separated
+ok 10 - failure and evidence schemas are strictly separated
+  ---
+  duration_ms: 1.497857
+  type: 'test'
+  ...
+# Subtest: operation-specific evidence fields are exactly enforced
+ok 11 - operation-specific evidence fields are exactly enforced
+  ---
+  duration_ms: 1.431616
+  type: 'test'
+  ...
+# Subtest: UUIDv7 and timestamp validation reject alternate, uppercase and out-of-range forms
+ok 12 - UUIDv7 and timestamp validation reject alternate, uppercase and out-of-range forms
+  ---
+  duration_ms: 1.111681
+  type: 'test'
+  ...
+# Subtest: signed request/evidence builders verify with real Ed25519 keys
+ok 13 - signed request/evidence builders verify with real Ed25519 keys
+  ---
+  duration_ms: 4.979768
+  type: 'test'
+  ...
+# Subtest: Sign produces real Ed25519 signatures that reject altered message/key/signature
+ok 14 - Sign produces real Ed25519 signatures that reject altered message/key/signature
+  ---
+  duration_ms: 63.051355
+  type: 'test'
+  ...
+# Subtest: strict JSON, base64, size and messageType validation
+ok 15 - strict JSON, base64, size and messageType validation
+  ---
+  duration_ms: 119.014853
+  type: 'test'
+  ...
+# Subtest: DescribeKey returns metadata only and lifecycle transitions are enforced
+ok 16 - DescribeKey returns metadata only and lifecycle transitions are enforced
+  ---
+  duration_ms: 119.667017
+  type: 'test'
+  ...
+# Subtest: fault injection is disabled by default and maps documented modes only in local env
+ok 17 - fault injection is disabled by default and maps documented modes only in local env
+  ---
+  duration_ms: 31.061203
+  type: 'test'
+  ...
+# Subtest: KMS_ENV must be exactly local-dev-only
+ok 18 - KMS_ENV must be exactly local-dev-only
+  ---
+  duration_ms: 5.423277
+  type: 'test'
+  ...
+# Subtest: config rejects forbidden DB/Redis/cloud/provider environment variables
+ok 19 - config rejects forbidden DB/Redis/cloud/provider environment variables
+  ---
+  duration_ms: 2.217208
+  type: 'test'
+  ...
+# Subtest: config validates port and bind host
+ok 20 - config validates port and bind host
+  ---
+  duration_ms: 1.914329
+  type: 'test'
+  ...
+# Subtest: token files require secure modes, existence, minimum length and distinct tokens
+ok 21 - token files require secure modes, existence, minimum length and distinct tokens
+  ---
+  duration_ms: 2.623854
+  type: 'test'
+  ...
+# Subtest: CSPRNG/key generation failure aborts startup fail-closed
+ok 22 - CSPRNG/key generation failure aborts startup fail-closed
+  ---
+  duration_ms: 1.319561
+  type: 'test'
+  ...
+# Subtest: healthz exposes no secret fields and server binds only explicit local host
+ok 23 - healthz exposes no secret fields and server binds only explicit local host
+  ---
+  duration_ms: 65.774869
+  type: 'test'
+  ...
+# Subtest: restart destroys in-memory state and generated keys differ
+ok 24 - restart destroys in-memory state and generated keys differ
+  ---
+  duration_ms: 3.46291
+  type: 'test'
+  ...
+# Subtest: createKmsServer refuses non-local config or fault mode
+ok 25 - createKmsServer refuses non-local config or fault mode
+  ---
+  duration_ms: 2.048716
+  type: 'test'
+  ...
+# Subtest: tests/integration/kms-local/test-helpers.mjs
+ok 5 - tests/integration/kms-local/test-helpers.mjs
+  ---
+  duration_ms: 124.716116
+  type: 'test'
+  ...
+# Subtest: worker TTL floors, defaults and strict env validation
+ok 27 - worker TTL floors, defaults and strict env validation
+  ---
+  duration_ms: 12.750732
+  type: 'test'
+  ...
+# Subtest: request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+ok 28 - request replay claim uses exact atomic SET NX EX and rejects below-floor/duplicates
+  ---
+  duration_ms: 1.423351
+  type: 'test'
+  ...
+# Subtest: concurrent duplicate request claims yield one owner and one rejection
+ok 29 - concurrent duplicate request claims yield one owner and one rejection
+  ---
+  duration_ms: 0.301675
+  type: 'test'
+  ...
+# Subtest: replay Redis errors, timeouts and unexpected responses fail closed
+ok 30 - replay Redis errors, timeouts and unexpected responses fail closed
+  ---
+  duration_ms: 0.7558
+  type: 'test'
+  ...
+# Subtest: failure replay claim uses exact maint-worker namespace and 905s floor
+ok 31 - failure replay claim uses exact maint-worker namespace and 905s floor
+  ---
+  duration_ms: 0.419718
+  type: 'test'
+  ...
+# Subtest: kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+ok 32 - kms-worker replay outage/dead letter/duplicate paths never call KMS or enqueue results
+  ---
+  duration_ms: 6.781427
+  type: 'test'
+  ...
+# Subtest: kms-worker success/failure result delivery is separated from KMS operation errors
+ok 33 - kms-worker success/failure result delivery is separated from KMS operation errors
+  ---
+  duration_ms: 4.70638
+  type: 'test'
+  ...
+# Subtest: failure envelopes never reach PostgreSQL transition functions
+ok 34 - failure envelopes never reach PostgreSQL transition functions
+  ---
+  duration_ms: 0.863474
+  type: 'test'
+  ...
+# Subtest: maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+ok 35 - maintenance failure path claims replay and never calls DB; retry/reconcile routing is bounded
+  ---
+  duration_ms: 4.280818
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 983.247817
+kms_local_suite_exit=0
+
+--- Boundary lint test ---
+TAP version 13
+# Subtest: kms-worker imports no PostgreSQL/DB driver and carries no DB dependencies or env
+ok 1 - kms-worker imports no PostgreSQL/DB driver and carries no DB dependencies or env
+  ---
+  duration_ms: 3.202221
+  type: 'test'
+  ...
+# Subtest: kms-local is dependency-free and imports only Node built-ins/relative modules
+ok 2 - kms-local is dependency-free and imports only Node built-ins/relative modules
+  ---
+  duration_ms: 1.383566
+  type: 'test'
+  ...
+# Subtest: no private key export/persistence or public-key Redis distribution path exists
+ok 3 - no private key export/persistence or public-key Redis distribution path exists
+  ---
+  duration_ms: 2.463589
+  type: 'test'
+  ...
+# Subtest: all Stage 3 package dependencies are pinned (no ranges/latest)
+ok 4 - all Stage 3 package dependencies are pinned (no ranges/latest)
+  ---
+  duration_ms: 0.689828
+  type: 'test'
+  ...
+# Subtest: Compose and Docker isolate kms-local to loopback/local-dev-only with no DB/Redis access
+ok 5 - Compose and Docker isolate kms-local to loopback/local-dev-only with no DB/Redis access
+  ---
+  duration_ms: 0.624085
+  type: 'test'
+  ...
+# Subtest: eslint boundary rules pass for Stage 3 packages
+ok 6 - eslint boundary rules pass for Stage 3 packages
+  ---
+  duration_ms: 1629.103408
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1732.778312
+kms_isolation_exit=0
+
+--- JCS vectors package test ---
+
+> @platform/jcs-vectors@0.0.0 test:unit /home/faysel/02_projects/01_complete_fullstack/school-erp/packages/jcs-vectors
+> node --test test/jcs.test.ts
+
+TAP version 13
+# Subtest: JCS vectors match deterministic canonical bytes
+ok 1 - JCS vectors match deterministic canonical bytes
+  ---
+  duration_ms: 1.547497
+  type: 'test'
+  ...
+# Subtest: JCS rejects non-JSON values and round-trips JSON input
+ok 2 - JCS rejects non-JSON values and round-trips JSON input
+  ---
+  duration_ms: 0.801859
+  type: 'test'
+  ...
+# Subtest: request envelope vector verifies and exact base64 is bound
+ok 3 - request envelope vector verifies and exact base64 is bound
+  ---
+  duration_ms: 4.165082
+  type: 'test'
+  ...
+# Subtest: evidence and failure vectors are domain separated and schema separated
+ok 4 - evidence and failure vectors are domain separated and schema separated
+  ---
+  duration_ms: 1.503577
+  type: 'test'
+  ...
+# Subtest: builder helpers reproduce exact fixture signatures
+ok 5 - builder helpers reproduce exact fixture signatures
+  ---
+  duration_ms: 0.472487
+  type: 'test'
+  ...
+# Subtest: strict payload validation rejects invalid UUIDv7, timestamps, and extra fields
+ok 6 - strict payload validation rejects invalid UUIDv7, timestamps, and extra fields
+  ---
+  duration_ms: 0.540735
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.620718
+jcs_vectors_exit=0
+
+--- Protocol end-to-end (default in-memory/recording fakes) ---
+TAP version 13
+# Subtest: full SCHEDULE workflow: request sign -> kms verify/claim -> local op/sign -> evidence verify/claim -> DB transition
+ok 1 - full SCHEDULE workflow: request sign -> kms verify/claim -> local op/sign -> evidence verify/claim -> DB transition
+  ---
+  duration_ms: 66.061971
+  type: 'test'
+  ...
+# Subtest: CANCEL workflow succeeds before effective time and preserves DB ALREADY_CANCELLED mapping
+ok 2 - CANCEL workflow succeeds before effective time and preserves DB ALREADY_CANCELLED mapping
+  ---
+  duration_ms: 39.995173
+  type: 'test'
+  ...
+# Subtest: retryable failure emits FAILED envelope, claims failure replay, retries with fresh requestId and never touches DB
+ok 3 - retryable failure emits FAILED envelope, claims failure replay, retries with fresh requestId and never touches DB
+  ---
+  duration_ms: 32.506281
+  type: 'test'
+  ...
+# Subtest: KMS_KEY_ALREADY_DELETED triggers fresh reconciliation request, then describe/destroy evidence applies
+ok 4 - KMS_KEY_ALREADY_DELETED triggers fresh reconciliation request, then describe/destroy evidence applies
+  ---
+  duration_ms: 31.291318
+  type: 'test'
+  ...
+# Subtest: queue tamper/deletion: tampered envelope dead-letters and unbound/timed-out pending reconciles with fresh requests
+ok 5 - queue tamper/deletion: tampered envelope dead-letters and unbound/timed-out pending reconciles with fresh requests
+  ---
+  duration_ms: 22.289078
+  type: 'test'
+  ...
+# Subtest: kms-worker has no DB/Redis cross-service credentials and rejects forbidden env
+ok 6 - kms-worker has no DB/Redis cross-service credentials and rejects forbidden env
+  ---
+  duration_ms: 4.585673
+  type: 'test'
+  ...
+# Subtest: E1b provisioning script fetches only public material and validates dry-run without DB or secret output
+ok 7 - E1b provisioning script fetches only public material and validates dry-run without DB or secret output
+  ---
+  duration_ms: 94.397862
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 730.958122
+kms_protocol_fake_exit=0

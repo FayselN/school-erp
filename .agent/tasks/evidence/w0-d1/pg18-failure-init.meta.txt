@@ -1,0 +1,7 @@
+command=PG18_VERIFY_DOCKERFILE=/tmp/pg18-fail-init.Dockerfile PG18_VERIFY_IMAGE_TAG=sp-pg18:verify-fail-init PG18_VERIFY_CONTAINER_NAME=pg18-verify-fail-init-test bash scripts/verify-pg18-image.sh
+started_utc=2026-12-25T04:47:40Z
+ended_utc=2026-12-25T04:48:00Z
+exit_code=1
+elapsed_seconds=20
+leftover_failure_containers=0
+leftover_temp_dirs=0

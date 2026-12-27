@@ -1,8 +1,16 @@
 import boundaries from "eslint-plugin-boundaries";
+import tsParser from "@typescript-eslint/parser";
 
 export default [
   {
     files: ["apps/**/*.ts", "packages/**/*.ts"],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: 2022,
+        sourceType: "module"
+      }
+    },
     plugins: { boundaries },
     settings: {
       "boundaries/include": ["apps/**/*.ts", "packages/**/*.ts"],

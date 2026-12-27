@@ -1,0 +1,152 @@
+=== W0-D1 Final Static / Cleanup / Security Checks ===
+timestamp_utc=2026-12-25T04:56:13Z
+
+--- Shell syntax ---
+bash_n=scripts/verify-pg18-image.sh rc=0
+bash_n=scripts/init-local-secrets.sh rc=0
+sh_n=infra/docker/container-secret-init.sh rc=0
+
+--- Compose config validation (quiet; secret interpolated output not printed) ---
+docker_compose_config_quiet_rc=0
+
+--- Docker resources ---
+containers_count=0
+containers_names=
+pg18_verify_image=sp-pg18:verify
+failure_test_tags_count=0
+minio_images_count=0
+pg18_temp_dirs_count=0
+
+--- Host secret permissions (metadata only; values never read/printed) ---
+mode=700 owner=faysel:faysel path=.secrets
+mode=600 owner=faysel:faysel path=.secrets/pgsodium_root_key
+mode=600 owner=faysel:faysel path=.secrets/pgbouncer_userlist.txt
+mode=600 owner=faysel:faysel path=.secrets/redis.acl
+mode=600 owner=faysel:faysel path=.env
+
+--- Exact secret value leak scan (values never printed) ---
+exact_secret_values_checked=14
+candidate_files_scanned=104
+leak_matches=0
+
+--- Markdown link existence check for changed/new docs ---
+markdown_links_checked=152
+markdown_links_broken=0
+
+--- Git status summary (names only) ---
+ M .agent/README.md
+ M .agent/context/infrastructure-overview.md
+ M .agent/decisions/active-constraints.md
+ M .agent/decisions/approved-decisions.md
+ M .agent/decisions/deferred-decisions.md
+ M .agent/decisions/proposed-changes.md
+ M .agent/references/wave-0-reference.md
+ M .agent/tasks/current-deliverable.md
+ M .agent/tasks/current-wave.md
+ M .agent/tasks/implementation-status.md
+ M .agent/tasks/task-registry.yaml
+ M .agent/tasks/wave-0-d1-remediation-report.md
+ M AGENTS.md
+ M docs/05-implementation/wave-0-deliverable-1-scaffold.md
+ M docs/09-project-management/change-log.md
+ M docs/09-project-management/decision-log.md
+ M docs/09-project-management/open-questions.md
+ M docs/10-documentation-management/approval-register.md
+ M docs/10-documentation-management/document-status-register.md
+ M docs/10-documentation-management/documentation-index.md
+ M docs/10-documentation-management/technical-review-history.md
+ M docs/10-documentation-management/version-history.md
+ M infra/docker-compose.yml
+ M infra/docker/postgres18-pgsodium.Dockerfile
+ M infra/pgbouncer/pgbouncer.ini
+ M scripts/init-local-secrets.sh
+ M scripts/verify-pg18-image.sh
+?? .agent/instructions/phased-tooling-protocol.md
+?? .agent/tasks/evidence/
+?? .agent/tasks/wave-0-d1-corrective-verification-report.md
+?? docs/05-implementation/kms-local-service-specification.proposed.md
+?? infra/docker/container-secret-init.sh
+
+--- Diff whitespace check ---
+git_diff_check_rc=2 (expected Markdown hard-break trailing spaces only; see filtered count below)
+markdown_hard_break_lines_flagged=10
+
+=== Post-Report Final Verification ===
+timestamp_utc=2026-12-25T04:58:00Z
+report_lines=321 report_bytes=41036
+report_numbered_h2_count=12
+report_section_1_present=true
+report_section_2_present=true
+report_section_3_present=true
+report_section_4_present=true
+report_section_5_present=true
+report_section_6_present=true
+report_section_7_present=true
+report_section_8_present=true
+report_section_9_present=true
+report_section_10_present=true
+report_section_11_present=true
+report_section_12_present=true
+kms_spec_exact_status_label_count=2
+kms_topic_purpose_scope=true
+kms_topic_architecture_boundaries=true
+kms_topic_interface_contracts=true
+kms_topic_auth_authz=true
+kms_topic_canonical_request_signing_verification=true
+kms_topic_key_identifiers_lifecycle=true
+kms_topic_freshness_validation=true
+kms_topic_replay_idempotency=true
+kms_topic_errors_failure_handling=true
+kms_topic_retry_reconciliation=true
+kms_topic_redis_queue_cache=true
+kms_topic_postgres_evidence_verification=true
+kms_topic_local_key_isolation=true
+kms_topic_staging_production_separation=true
+kms_topic_phase3_4_compatibility=true
+final_secret_values_checked=14
+final_candidate_files_scanned=104
+final_leak_matches=0
+final_markdown_links_checked=152
+final_markdown_links_broken=0
+
+--- Post-report Docker cleanup confirmation ---
+containers_count=0
+failure_tags_count=0
+minio_images_count=0
+pg18_temp_dirs_count=0
+leftover_related_volumes_count=0
+leftover_related_networks_count=0
+
+--- Final git status ---
+ M .agent/README.md
+ M .agent/context/infrastructure-overview.md
+ M .agent/decisions/active-constraints.md
+ M .agent/decisions/approved-decisions.md
+ M .agent/decisions/deferred-decisions.md
+ M .agent/decisions/proposed-changes.md
+ M .agent/references/wave-0-reference.md
+ M .agent/tasks/current-deliverable.md
+ M .agent/tasks/current-wave.md
+ M .agent/tasks/implementation-status.md
+ M .agent/tasks/task-registry.yaml
+ M .agent/tasks/wave-0-d1-remediation-report.md
+ M AGENTS.md
+ M docs/05-implementation/wave-0-deliverable-1-scaffold.md
+ M docs/09-project-management/change-log.md
+ M docs/09-project-management/decision-log.md
+ M docs/09-project-management/open-questions.md
+ M docs/10-documentation-management/approval-register.md
+ M docs/10-documentation-management/document-status-register.md
+ M docs/10-documentation-management/documentation-index.md
+ M docs/10-documentation-management/technical-review-history.md
+ M docs/10-documentation-management/version-history.md
+ M infra/docker-compose.yml
+ M infra/docker/postgres18-pgsodium.Dockerfile
+ M infra/pgbouncer/pgbouncer.ini
+ M scripts/init-local-secrets.sh
+ M scripts/verify-pg18-image.sh
+?? .agent/instructions/phased-tooling-protocol.md
+?? .agent/tasks/evidence/
+?? .agent/tasks/wave-0-d1-corrective-verification-report.md
+?? docs/05-implementation/kms-local-service-specification.proposed.md
+?? infra/docker/container-secret-init.sh

@@ -1,0 +1,9 @@
+=== W0 KMS Stage 3 Audit Runner (Stage A-only disposable PG 18) ===
+timestamp_utc=2026-12-26T08:09:09Z
+expected_state=Stage A 007/008 committed; Stage B not executed (P1 BLOCKED)
+
+PASSED 001_kms_provisioner_contract.sql
+FAILED 002_kms_verifier_transition_contract.sql: psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/audits/sql/002_kms_verifier_transition_contract.sql:58: ERROR:  relation "internal_migrations.migration_audit_logs" does not exist
+LINE 51:     AND NOT EXISTS (SELECT 1 FROM internal_migrations.migrat...
+                                           ^
+audit_runner_exit_expected_blocked_pre_stage_b=1

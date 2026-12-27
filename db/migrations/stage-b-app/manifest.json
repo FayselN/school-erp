@@ -1,0 +1,132 @@
+{
+  "manifest_version": "1.0.0",
+  "stage": "stage-b-app",
+  "lock_key": "internal_migrations.stage_b_lock",
+  "prerequisite_blocker": "P1: Stage B baseline files 001\u2013006 must be materialized verbatim from approved frozen baselines (W0-D2). Missing files have sha256=null and digest_status=BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING; runner fails closed and never fabricates SQL or placeholders.",
+  "entries": [
+    {
+      "seq": 1,
+      "file": "001_activity_3_2_base.sql",
+      "migration_id": "ACT-3.2",
+      "migration_version": "1.4.0",
+      "predecessor": "EMPTY_BOOTSTRAPPED",
+      "pre_fingerprint": null,
+      "post_fingerprint": "FP_ACT_3_2_BASE",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 2,
+      "file": "002_db_chg_002.sql",
+      "migration_id": "DB-CHG-002",
+      "migration_version": "1.0.0",
+      "predecessor": {
+        "migration_id": "ACT-3.2",
+        "migration_version": "1.4.0"
+      },
+      "pre_fingerprint": "FP_ACT_3_2_BASE",
+      "post_fingerprint": "FP_DB_CHG_002",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 3,
+      "file": "003_db_chg_003.sql",
+      "migration_id": "DB-CHG-003",
+      "migration_version": "1.0.0",
+      "predecessor": {
+        "migration_id": "DB-CHG-002",
+        "migration_version": "1.0.0"
+      },
+      "pre_fingerprint": "FP_DB_CHG_002",
+      "post_fingerprint": "FP_DB_CHG_003",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 4,
+      "file": "004_db_chg_004.sql",
+      "migration_id": "DB-CHG-004",
+      "migration_version": "1.0.0",
+      "predecessor": {
+        "migration_id": "DB-CHG-003",
+        "migration_version": "1.0.0"
+      },
+      "pre_fingerprint": "FP_DB_CHG_003",
+      "post_fingerprint": "FP_DB_CHG_004",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 5,
+      "file": "005_db_chg_005.sql",
+      "migration_id": "DB-CHG-005",
+      "migration_version": "1.0.0",
+      "predecessor": {
+        "migration_id": "DB-CHG-004",
+        "migration_version": "1.0.0"
+      },
+      "pre_fingerprint": "FP_DB_CHG_004",
+      "post_fingerprint": "FP_DB_CHG_005",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 6,
+      "file": "006_db_chg_006.sql",
+      "migration_id": "DB-CHG-006",
+      "migration_version": "1.5.1",
+      "predecessor": {
+        "migration_id": "DB-CHG-005",
+        "migration_version": "1.0.0"
+      },
+      "pre_fingerprint": "FP_DB_CHG_005",
+      "post_fingerprint": "FP_DB_CHG_006",
+      "sha256": null,
+      "digest_status": "BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING"
+    },
+    {
+      "seq": 7,
+      "file": "007_db_chg_007_stage_b.sql",
+      "migration_id": "DB-CHG-007",
+      "migration_version": "1.4.8",
+      "predecessor": {
+        "migration_id": "DB-CHG-006",
+        "migration_version": "1.5.1"
+      },
+      "pre_fingerprint": "FP_DB_CHG_006",
+      "post_fingerprint": "FP_DB_CHG_007_V1_4_8",
+      "sha256": "838fdb9c59aec24e5f57c99d6e69be0805cbdeb2cc4e2475c0fb685f888d279d",
+      "source_baseline": "docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md#StageB (verbatim; frozen)"
+    },
+    {
+      "seq": 8,
+      "file": "008_db_chg_007_stage_b_kms_contract.sql",
+      "migration_id": "DB-CHG-007-KMS",
+      "migration_version": "1.0.0",
+      "predecessor": {
+        "migration_id": "DB-CHG-007",
+        "migration_version": "1.4.8"
+      },
+      "pre_fingerprint": "FP_DB_CHG_007_V1_4_8",
+      "post_fingerprint": "FP_DB_CHG_007_KMS_V1_0_0",
+      "sha256": "82d99989d89fea6ac202bd6d2fcf3bdd33b0cafb4855bccc05daecefd578daf0",
+      "applies_after": "007_db_chg_007_stage_b.sql"
+    },
+    {
+      "seq": 9,
+      "file": "009_db_chg_007_stage_b_maintenance_state.sql",
+      "migration_id": "DB-CHG-007-KMS",
+      "migration_version": "1.1.0",
+      "predecessor": {
+        "migration_id": "DB-CHG-007-KMS",
+        "migration_version": "1.0.0"
+      },
+      "pre_fingerprint": "FP_DB_CHG_007_KMS_V1_0_0",
+      "post_fingerprint": "FP_DB_CHG_007_KMS_V1_1_0",
+      "sha256": "f36cf725a25f4b0c02a8b294c7063de7b452fbbdd6c97ff1cf7e91b71831ba5b",
+      "applies_after": "008_db_chg_007_stage_b_kms_contract.sql",
+      "source_change": "PLAN-W0-KMS-S3-REMEDIATION-001/APR-SQL-04"
+    }
+  ]
+}

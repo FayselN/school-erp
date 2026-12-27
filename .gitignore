@@ -6,6 +6,9 @@
 .secrets/
 **/.secrets/
 
+# Local agent transcript (must never be committed)
+session_history.json
+
 # Node.js / TypeScript / pnpm / Turborepo
 node_modules/
 .pnpm-store/

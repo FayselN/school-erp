@@ -1,0 +1,7 @@
+command=bash scripts/verify-pg18-image.sh
+started_utc=2026-12-25T04:47:09Z
+ended_utc=2026-12-25T04:47:32Z
+exit_code=0
+elapsed_seconds=23
+leftover_pg18_containers=0
+leftover_pg18_temp_dirs=0

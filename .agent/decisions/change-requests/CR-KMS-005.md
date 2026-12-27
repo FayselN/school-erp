@@ -1,0 +1,64 @@
+# Change Request — Replay-Cache Minimum TTLs, Fail-Closed Redis Rule & Failure-vs-Database Evidence Contracts
+
+- **CR ID:** `CR-KMS-005`
+- **Date:** 2026-12-25
+- **Status:** `APPROVED — IMPLEMENTED UNDER STAGE 3; CORRECTIVE STATIC CHECKS ONLY; STAGE 3 NOT ACCEPTED` (Option A; explicit user approval 2026-12-25; implemented under `PLAN-W0-KMS-S3-001` and corrective-hardened under `PLAN-W0-KMS-S3-REMEDIATION-001`; runtime re-verification `NOT RUN/BLOCKED`; independent re-review required)
+- **Affected Baselines:** `docs/05-implementation/local-and-ci-environment-blueprint.md` Doc 4.3 v1.6 §5.3 lines 123–132, §7 line 150, §9 risk line 183; `docs/06-testing/verification-and-test-harness-plan.md` Doc 4.5 v1.1 lines 86–96; `docs/05-implementation/coding-standards-and-contract-generation.md` Doc 4.6 v1.2 lines 41–43, 116; `docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md` lines 262–269, 1127–1130, 1249–1253, 1311–1314 (read-only alignment; SQL changes are in `CR-KMS-001`/`CR-KMS-002`); `docs/05-implementation/kms-local-service-specification.proposed.md` §§5.2, 7, 8, 9, 10, 11, 16, 18; `infra/redis/users.acl.template` lines 4, 7 (no ACL/namespace change requested).
+- **Findings:** `F-05`, `F-06` (aligned with `F-01a`/`F-01b` in `CR-KMS-001`).
+
+## 1. Exact Current Statement(s)
+
+- **Doc 4.3 §5.3 line 128:** request replay claim `SET kms-worker:seen-requests:<requestId> 1 NX EX <ttl>` with TTL only described as "TTL exceeding max request lifetime + skew" (max request lifetime 5 minutes, skew ±5 seconds); no numeric floor or fail-closed Redis rule.
+- **Doc 4.3 §5.3 line 130 (Option A failure response):** fields `requestId`, `dispositionOperationId`, `operationType`, `responseStatus = 'FAILED'`, stable `errorCode`, `retryable`, `issuedAt`; freshness ±5s skew/max 15m; replay recorded via `SET ... NX EX` in `maint-worker:seen-failures:<requestId>` with **no TTL floor** and no Redis-error behavior specified.
+- **Doc 4.3 §5.3 line 129 (success evidence):** binds `requestId`, `dispositionOperationId`, `operationType`, `responseStatus = 'SUCCEEDED'`, `schoolId`, `pepperVersion`, `kmsKeyArn`, `awsRequestId`, `issuedAt`.
+- **Doc 4.3 §5.3 line 131:** PostgreSQL independently verifies signature and matches bindings for success results or non-retryable failure reconciliations (e.g., `record_kms_cancellation_failed_key_destroyed()`).
+- **Doc 4.5 line 92:** PostgreSQL rejects validly signed success results for unauthorized/already-completed operations or mismatched `operationType`/`dispositionOperationId`/`requestId`.
+- **Doc 4.5 line 94:** maintenance-worker rejects forged/unsigned/altered/mismatched-`requestId`/replayed failure responses; handles legitimate retryable/non-retryable failures with verified DB/queue state transitions.
+- **Frozen SQL verifier lines 262–269:** requires `schoolId`, `pepperVersion`, `dispositionOperationId`, `kmsKeyArn`, `operationType`, non-empty `awsRequestId`; does not require/verify failure fields or `responseStatus`.
+- **Frozen transition-specific fields:** `record_kms_deletion_scheduled` requires future `effectiveAt` (lines 1127–1130); `confirm_kms_key_destroyed` and `record_kms_cancellation_failed_key_destroyed` require allowed `observedKeyState` lines 1249–1253 / 1311–1314.
+- **Proposal R0 §7 line 342:** only suggested "e.g. 600 seconds" for request replay cache, unspecified failure TTL, unspecified Redis error handling, and listed all fields as one DB-required envelope. Corrected in R1 pending this CR.
+- **`infra/redis/users.acl.template` lines 4 and 7:** already define `maint-worker:seen-failures:*` for `redis_maintenance` only and `kms-worker:seen-requests:*` for `redis_kms` only; no new namespace/ACL is needed.
+
+## 2. Problem & Evidence
+
+- **F-05 request TTL:** max request lifetime 300s plus an `issuedAt` up to 5s in the future means a still-accepted request can expire up to 305s after receipt. A shorter cache TTL allows replay while still fresh. Minimum floor is **305s**; proposed configured value **600s** (must validate ≥ floor at startup).
+- **F-05 failure TTL:** a failure response can have `issuedAt` up to 15 minutes old and up to 5s in the future at verification. If claimed at time `t` with `issuedAt = t + 5s`, it remains acceptable until `t + 5s + 15m = t + 905s`. Minimum floor is **905s**; proposed configured value **1200s** (must validate ≥ floor at startup). Without a floor, a short TTL expires while the failure response is still fresh and allowed, permitting replay/duplicate failure processing or retry/reconciliation side effects.
+- **Fail-closed gap:** if Redis is unavailable/errors/times out or ACL denies the claim, continuing without an atomic claim could process duplicates or bypass replay protection; fallback in-memory caches diverge across workers/restarts. Required rule: fail closed with no KMS call and no DB mutation; no fallback cache.
+- **F-06 conflation:** Doc 4.3 line 130 failure envelope lacks `schoolId`, `pepperVersion`, `kmsKeyArn`, `awsRequestId` and operation-specific `observedKeyState`; frozen PostgreSQL transition functions require those fields (lines 262–269, 1249–1253, 1311–1314). Submitting a failure envelope directly to PostgreSQL cannot satisfy the contract. Conversely, PostgreSQL success/reconciliation evidence is a different signed `v2.` payload with full bindings and operation-specific fields. A non-retryable failure must trigger a **fresh signed reconciliation request** (new UUIDv7 `requestId`) whose KMS response provides PostgreSQL-verifiable evidence; the worker-facing failure envelope never goes directly to PostgreSQL.
+- **Static validation only (historical proposal-time):** no runtime/Redis/DB tests executed at proposal time (NOT RUN / PENDING approval at that time; later implemented under Stage 3 — see §6; corrective runtime verification `NOT RUN/BLOCKED`).
+
+## 3. Alternatives Considered
+
+1. **Option A (recommended) — Adopt floors/fail-closed + separate worker-failure and DB-evidence contracts:**
+   - Request replay cache: `SET kms-worker:seen-requests:<requestId> 1 NX EX 600` (floor 305s; config default 600s, validated ≥305s; positive integer seconds); failure replay cache: `SET maint-worker:seen-failures:<requestId> 1 NX EX 1200` (floor 905s; config default 1200s, validated ≥905s). Exact values remain configurable but must never be below floors; startup rejects below-floor/invalid TTL.
+   - Claim only after signature/schema/freshness/binding verification but before any KMS call or failure processing; duplicate/claim failure (including Redis error/timeout/ACL denial) → reject/dead-letter/alert with no KMS call/no DB mutation/no retry or reconciliation trigger; no in-memory fallback. Claim key uses atomic `SET NX EX`; never bypass under outage.
+   - Two separated signed schemas:
+     - **Worker-facing failure response** (Doc 4.3 line 130 fields) verified only by `maintenance-worker`; never passed to `internal_maintenance.*`.
+     - **PostgreSQL-verifiable success/reconciliation evidence** (`v2.` payload) with common fields `schoolId`, `pepperVersion`, `dispositionOperationId`, `kmsKeyArn`, `operationType`, non-empty `awsRequestId`, `issuedAt`, operation-specific `effectiveAt` (future for schedule) or `observedKeyState` (allowed values for confirm/reconciliation), plus `requestId`/`responseStatus = 'SUCCEEDED'` once `CR-KMS-001` is approved (or explicit documented limitation if CR-KMS-001 Option B chosen).
+   - Non-retryable failure handling (`KMS_KEY_ALREADY_DELETED` etc.): after verifying failure response, issue a fresh signed reconciliation request (`CONFIRM_KEY_DESTROYED` / `CANCEL_FAILED_KEY_DESTROYED` as applicable) with a fresh `requestId`; its successful response produces DB-verifiable evidence containing `observedKeyState`; no failure metadata is submitted to DB.
+   - Update Doc 4.3 §5.3/§9, Doc 4.5 tests, Doc 4.6 schemas, proposal; no Redis ACL/template change needed.
+2. **Option B — Extend failure envelope with common fields/observed state and verify failure semantics in PostgreSQL:** Requires adding `schoolId`/`pepperVersion`/`kmsKeyArn`/`awsRequestId`/`observedKeyState` to line 130 and changing verifier to accept/validate `FAILED` metadata; larger contract/DB change, duplicates reconciliation semantics, still requires fresh key-state observation. Not recommended.
+3. **Option C — Keep single contract / rely on worker checks only:** Contradicts frozen SQL binding fields and approved mandatory negative tests; rejected.
+4. **Option D — Arbitrary long TTLs only without floors/derivation:** Rejected; floors must be derived and tested, and long TTLs without fail-closed behavior still allow bypass on Redis errors.
+
+## 4. Impacts & Risks
+
+- **Affected documents:** Doc 4.3 v1.6 §5.3/§9/§7 (version bump under approved CR); Doc 4.5 v1.1 tests lines 86–96 (version bump); Doc 4.6 v1.2 strict envelope schemas/startup checks; proposal §§5.2/7/8/9/10/11/16/18.
+- **Affected code/tests (future only):** worker replay claim logic and config validation; failure-response parsing/verification; fresh reconciliation request flow; signed envelope schemas; no Redis ACL/namespace change; no SQL migration under this CR but coordinated with `CR-KMS-001` (binding/status) and `CR-KMS-002` (timing).
+- **Affected tests:** assert configured TTL ≥305s/≥905s and startup rejects lower values; deterministic boundary tests with TTL/expiry (cache retains claim until freshness end, replay rejected before/at/after expiry as specified, duplicate/expired responses fail closed); simulated Redis error/timeout/ACL denial yields no KMS call/no DB mutation/no retry/reconciliation; forged/unsigned/altered/mismatched/replayed failure responses rejected; PostgreSQL rejects direct failure-envelope submissions; legitimate retryable/non-retryable failures handled via fresh signed reconciliation evidence; operation-specific evidence fields enforced.
+- **Risks:** clock skew assumptions must stay aligned with freshness windows; mis-configuration/constant drift must be covered by startup validation; long outage of Redis blocks KMS result processing (accepted fail-closed trade-off; must alert/reconcile); worker crash after claim leaves pending operation to reconciliation (already designed); use of `SET NX EX` with non-positive/oversized TTL must be validated; cross-CR dependency with CR-KMS-001/002/004; no actual code/migrations/execution now.
+
+## 5. Proposed Resolution
+
+**Approved 2026-12-25: Option A** (explicit user approval). Approved scope for implementation:
+1. Fixed TTL floors and defaults: request cache floor **305s** (configured default **600s**), failure cache floor **905s** (configured default **1200s**); startup validates and fails closed below floor/invalid values.
+2. Mandate fail-closed behavior on any Redis error/timeout/ACL denial during claim: no KMS call, no DB mutation, no fallback cache; preserve existing Redis namespaces/ACL.
+3. Separate worker-facing failure response contract (Doc 4.3 line 130 fields; maintenance-worker-only) from PostgreSQL-verifiable success/reconciliation evidence contract (full common bindings + operation-specific fields + status/requestId per approved CR-KMS-001); failure envelopes never passed to PostgreSQL.
+4. Require fresh signed reconciliation request/evidence for non-retryable failures and update Doc 4.3/4.5/4.6/proposal tests/acceptance criteria. At approval time status was `APPROVED — PENDING IMPLEMENTATION`; implementation followed under separate explicit Stage 3 authorization (`PLAN-W0-KMS-S3-001`) and corrective scope (`PLAN-W0-KMS-S3-REMEDIATION-001`). See §6 and the corrective status note; runtime verification is `NOT RUN/BLOCKED` and Stage 3 remains `NOT ACCEPTED`.
+
+## 6. Explicit Approval Record
+
+- Approved by: Project user — explicit Stage 2 approval decision (2026-12-25, session history messages #342/#353)
+- Approved scope: `CR-KMS-005` **Option A** — request/failure TTL floors `305s`/`905s` with defaults `600s`/`1200s`, startup validation, fail-closed Redis behavior, and strict separation of worker failure envelopes from PostgreSQL-verifiable evidence; Doc 4.3/4.5/4.6/proposal tests/acceptance alignment. Documentation/plan approval scope only.
+- Decision date: 2026-12-25
+- Implementation status: **IMPLEMENTED UNDER STAGE 3; CORRECTIVE STATIC CHECKS ONLY; STAGE 3 NOT ACCEPTED** (implemented in worker replay caches/config/envelope separation and Stage B `009` durable pending state under `PLAN-W0-KMS-S3-001`; corrective-hardened under `PLAN-W0-KMS-S3-REMEDIATION-001` (`WP-03`/`WP-04`); static verifier/syntax checks only; runtime migrations/audits/containers/builds/tests `NOT RUN/BLOCKED` pending `APR-RUN-01`/`WP-06` and W0-D2 baseline; independent re-review required). Plan: `.agent/tasks/wave-0-kms-stage3-implementation-plan.md`; corrective plan: `.agent/tasks/wave-0-kms-stage3-corrective-engineering-plan.md`.

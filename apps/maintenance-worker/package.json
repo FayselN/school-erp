@@ -1,5 +1,29 @@
 {
   "name": "@platform/maintenance-worker",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/main.ts",
+    "start": "node src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test:unit": "node --test ../../tests/integration/kms-local/worker-replay.test.mjs ../../tests/integration/kms-protocol/end-to-end.test.mjs"
+  },
+  "dependencies": {
+    "@platform/jcs-vectors": "workspace:*",
+    "@platform/kms-adapter": "workspace:*",
+    "bullmq": "5.81.6",
+    "ioredis": "5.11.1",
+    "pg": "8.23.1",
+    "pino": "9.14.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.16",
+    "typescript": "5.7.2"
+  }
 }

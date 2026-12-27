@@ -1,0 +1,83 @@
+=== W0 KMS Stage 3 Static Verification ===
+timestamp_utc=2026-12-26T08:09:31Z
+
+--- Frozen baseline and Redis ACL integrity ---
+e99b6493c82773d23798e440333084ebbccc83d2cf2bdaef2c59e5a72a919bbb  docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md
+frozen_diff_exit=0
+redis_acl_diff_exit=0
+
+--- Existing static gate ---
+PASS packageManager pinned to pnpm@9.15.0
+PASS engines.node matches approved range
+PASS package.json required scripts checked (12)
+PASS root devDependencies checked for floating 'latest'
+PASS workspace members and Flutter exclusion documented
+PASS valid JSON: turbo.json
+PASS valid JSON: packages/tsconfig/base.json
+PASS valid JSON: packages/contracts/openapi.json
+PASS lock-order inventory defines Levels 1-9 in order
+PASS CODEOWNERS protected-path coverage checked (11)
+PASS eslint boundary config loaded with required element types/rules
+PASS required D1 artifacts checked (11)
+PASS migration manifest is valid JSON (full digest/immutability checks run in Stage 3)
+WARN CODEOWNERS contains approved @org/* placeholders; GitHub team existence verification remains pending real repository handles
+Stage 1 static verification passed.
+verify_stage1_static_exit=0
+
+--- KMS Stage 3 static gate ---
+PASS Frozen DB-CHG-007 v1.4.8 SHA-256 unchanged
+PASS Frozen DB-CHG-007 v1.4.8 has no working-tree diff
+PASS infra/redis/users.acl.template unchanged
+PASS Stage A 007 materialized SQL matches frozen digest
+PASS Stage B 007 materialized SQL matches frozen digest
+PASS All 61 Stage 3 implementation files present and non-empty
+PASS kms-local uses Node built-ins/relative modules only
+PASS kms-local enforces KMS_ENV=local-dev-only guard
+PASS kms-worker declares no PostgreSQL driver dependency
+PASS kms-worker .env.example has no active DB credential variables
+PASS kms-worker never loads/distributes public keys via Redis
+PASS kms-worker public-key cache is memory/local-HTTP only
+PASS maintenance-worker response verification never uses Redis
+PASS kms-local authorizes key purpose before lifecycle state refresh
+PASS Auth matrix, DB contract markers, and failure/evidence separation markers checked
+PASS TTL floors 305s/905s and defaults 600s/1200s present in both worker configs
+PASS Atomic NX EX replay claim and fail-closed markers verified
+PASS Stage A/B 008 old signatures removed and new signatures/hardening present
+PASS Stage B manifest contiguous 001-008 with P1 blocker and exact 007/008 digests
+PASS Stage 3 package manifests use pinned versions only
+PASS kms-local Compose wiring is loopback-only, read-only, local-dev-only, and DB/Redis-free
+PASS kms-local Dockerfile pinned by digest, non-root, dependency-free
+PASS Stage 3 scripts executable
+PASS Lock-order inventory includes verification key registry and transition paths
+KMS Stage 3 static verification passed.
+verify_kms_stage3_static_exit=0
+
+--- Node syntax checks ---
+node_check=PASS infra/kms-local/auth.mjs
+node_check=PASS infra/kms-local/config.mjs
+node_check=PASS infra/kms-local/errors.mjs
+node_check=PASS infra/kms-local/faults.mjs
+node_check=PASS infra/kms-local/keys.mjs
+node_check=PASS infra/kms-local/lifecycle.mjs
+node_check=PASS infra/kms-local/logger.mjs
+node_check=PASS infra/kms-local/server.mjs
+node_check=PASS db/runner/adopt-legacy-baseline.mjs
+node_check=PASS db/runner/migrate-stage-a.mjs
+node_check=PASS db/runner/migrate-stage-b.mjs
+node_check=PASS db/audits/run-audits.mjs
+node_check=PASS scripts/provision-local-kms-verification-keys.mjs
+node_check=PASS scripts/verify-kms-stage3-static.mjs
+
+--- Shell syntax checks ---
+bash_n=PASS scripts/init-local-secrets.sh
+bash_n=PASS scripts/verify-pg18-image.sh
+bash_n=PASS db/bootstrap/004_kms_registry_provisioner_login.sh
+sh_n=PASS infra/docker/container-secret-init.sh
+
+--- Compose config validation (no secret output printed) ---
+compose_config_quiet_exit=0
+
+--- Stage 3 package pinned dependency versions ---
+24:    "@typescript-eslint/parser": "8.18.2",
+25:    "eslint": "9.17.0",
+28:    "typescript": "5.7.2"

@@ -1,5 +1,7 @@
 # Wave 0 Deliverable 1 — Remediation & Environment Verification Report
 
+> **2026-12-24 Update:** Docker access was resolved and user-approved corrective work (`CR-W0D1-001`–`003`) plus independent runtime verification were completed; see [`wave-0-d1-corrective-verification-report.md`](wave-0-d1-corrective-verification-report.md). **2026-12-25 Update:** Durable evidence consolidated under [`evidence/w0-d1/`](evidence/w0-d1/); D1 v1.3 corrective revision (`CR-W0D1-004`) and proposed KMS spec (`W0-D1-PROP-001`) are pending approval/not implemented; overall W0-D1 remains `BLOCKED`. This document preserves the historical 2026-12-23 static-remediation record and its then-current `BLOCKED` runtime status.
+
 - **Task ID / Scope:** `W0-D1` — Monorepo & Docker/Redis Infrastructure Scaffold remediation, local prerequisite setup, and environment verification only (no W0-D2, no migrations, no Wave 1 work).
 - **Date:** 2026-12-23
 - **Environment:** Ubuntu 26.04.1 LTS x86_64; Node.js `v22.24.0`; pnpm `9.15.0`; Docker `29.1.3`; Compose `v2.40.3`; PostgreSQL client `18.7`; Redis CLI `8.0.5`.

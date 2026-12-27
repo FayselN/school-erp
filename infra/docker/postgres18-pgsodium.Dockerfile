@@ -1,13 +1,17 @@
 # PostgreSQL 18 image with pgsodium and pgaudit for local/CI verification.
 # Requirements source: docs/05-implementation/local-and-ci-environment-blueprint.md
-# (Doc 4.3 v1.6) and docs/05-implementation/wave-0-deliverable-1-scaffold.md (v1.1).
+# (Doc 4.3 v1.6) and docs/05-implementation/wave-0-deliverable-1-scaffold.md (v1.3).
 # Note: the approved D1 document leaves this Dockerfile's code block empty; the
 # implementation below derives strictly from the approved requirements.
 
-FROM postgres:18
+# Exact PostgreSQL 18 base-image manifest digest recorded 2026-12-24 from the
+# verified local image RepoDigests (postgres@sha256:5bf055c7...fae579).
+FROM postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
 
 ARG LIBSODIUM_VERSION=1.0.22
 ARG LIBSODIUM_SHA256=adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349
+# pgsodium source reference: https://github.com/michelp/pgsodium/archive/refs/tags/v3.1.11.tar.gz
+# (tag v3.1.11; SHA-256 ad613056d046294ead6bc4873cf9dfa6f0e3ad5a4f30094621464e3582dde090)
 ARG PGSODIUM_VERSION=3.1.11
 ARG PGAUDIT_VERSION=18.0
 ARG PGSODIUM_SHA256=ad613056d046294ead6bc4873cf9dfa6f0e3ad5a4f30094621464e3582dde090
@@ -22,6 +26,7 @@ RUN set -eux; \
         build-essential \
         ca-certificates \
         curl \
+        libkrb5-dev \
         postgresql-server-dev-18; \
     rm -rf /var/lib/apt/lists/*; \
     mkdir -p /tmp/pg-ext-build; \
@@ -57,13 +62,14 @@ RUN set -eux; \
     ldconfig; \
     rm -rf /tmp/pg-ext-build
 
-# pgsodium getkey script: returns the 64-hex-char root key mounted read-only by
-# Docker Compose at /run/secrets/pgsodium_root_key. Never bake a key into the image.
+# pgsodium getkey script: returns the 64-hex-char root key copied by the
+# container entrypoint into ephemeral tmpfs at /run/sp-secrets/pgsodium_root_key.
+# The host .secrets/ file remains 0600 and is never baked into the image.
 RUN set -eux; \
     printf '%s\n' \
         '#!/bin/sh' \
         'set -eu' \
-        'cat /run/secrets/pgsodium_root_key' \
+        'cat /run/sp-secrets/pgsodium_root_key' \
         > /usr/local/bin/pgsodium_getkey.sh; \
     chmod 0755 /usr/local/bin/pgsodium_getkey.sh
 

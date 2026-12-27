@@ -1,0 +1,20 @@
+Building PostgreSQL 18 + pgsodium/pgaudit verification image...
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon    115MB
+Step 1/2 : FROM sp-pg18:verify
+ ---> b3caac965c2d
+Step 2/2 : RUN printf '%s\n' '#!/bin/sh' 'echo "simulated init failure marker" >&2' 'exit 42' > /usr/local/bin/docker-entrypoint.sh     && chmod 0755 /usr/local/bin/docker-entrypoint.sh
+ ---> Running in bc5e452da998
+ ---> Removed intermediate container bc5e452da998
+ ---> 885cede58d6d
+Successfully built 885cede58d6d
+Successfully tagged sp-pg18:verify-fail-init
+Starting verification container...
+ERROR: initial startup: container state is 'exited' (expected 'running')
+ERROR: verification failed for container pg18-verify-fail-init-test
+container: status=exited running=false exit=42 oom=false error=
+--- container logs (tail -n 120) ---
+simulated init failure marker

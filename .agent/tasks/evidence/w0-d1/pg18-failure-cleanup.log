@@ -1,0 +1,8 @@
+Untagged: sp-pg18:verify-fail-init
+Deleted: sha256:885cede58d6dedd870bd8c402b208f18403f7d94a4b0a4257cb58e7b84de8e45
+Untagged: sp-pg18:verify-fail-hang
+Deleted: sha256:80f2674e208907b4c4c634d914a8d512323937777bc70d85050107c8c50b891b
+docker_rmi_rc=0
+remaining_failure_tags=0
+remaining_containers=0
+remaining_temp_dirs=0

@@ -1,0 +1,13 @@
+=== W0 KMS Stage 3 E1b Provisioning Real Disposable PG Verification ===
+timestamp_utc=2026-12-26T08:08:55.885Z
+synthetic_disposable_data_only=true
+DRY_RUN 0 stdout=DRY RUN: provisioning SQL validated; no database connection attempted.
+Provisioned evidence verification key local-01a2b165-4d41-728b-b068-3b8725f3366f. stderr=
+REGISTER1 0 stdout=Provisioned evidence verification key local-01a2b165-4d41-728b-b068-3b8725f3366f. stderr=
+ROW_AFTER_REGISTER local-01a2b165-4d41-728b-b068-3b8725f3366f|ACTIVE_SIGNING|NULL|NULL|NULL
+REGISTER2_IDEMPOTENT 0 stdout=Evidence verification key already registered; idempotent no-op. stderr=
+RETIRE 0 stdout=Retired evidence verification key local-01a2b165-4d41-728b-b068-3b8725f3366f. stderr=
+ROW_AFTER_RETIRE local-01a2b165-4d41-728b-b068-3b8725f3366f|RETIRED_VERIFY_ONLY|2026-12-26 08:08:56.502029+00|NULL|NULL
+REVOKE 0 stdout=Revoked evidence verification key local-01a2b165-4d41-728b-b068-3b8725f3366f. stderr=
+ROW_AFTER_REVOKE local-01a2b165-4d41-728b-b068-3b8725f3366f|REVOKED_COMPROMISED|2026-12-26 08:08:56.502029+00|2026-12-26 08:08:56.713706+00|synthetic real-pg revoke
+PROVISIONER_REAL_PG_EXIT=0

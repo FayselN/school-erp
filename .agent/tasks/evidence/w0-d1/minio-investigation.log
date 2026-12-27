@@ -1,0 +1,89 @@
+=== MinIO availability investigation ===
+timestamp_utc=2026-12-25T04:48:42Z
+
+--- Docker daemon registry/proxy config (safe fields only) ---
+HTTPProxy= HTTPSProxy= NoProxy= Mirrors=[] InsecureRegistryCIDRs=["::1/128","127.0.0.0/8"] IndexConfigs={"docker.io":{"Name":"docker.io","Mirrors":[],"Secure":true,"Official":true}}
+
+--- Exact image pull attempts ---
+pull_ref=minio/minio:RELEASE.2025-02-07T23-21-09Z
+pull_exit_code=1
+Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'
+
+pull_ref=minio/mc:RELEASE.2025-02-04T04-57-56Z
+pull_exit_code=1
+Error response from daemon: pull access denied for minio/mc, repository does not exist or may require 'docker login'
+
+pull_ref=quay.io/minio/minio:RELEASE.2025-02-07T23-21-09Z
+pull_exit_code=1
+Error response from daemon: unknown: failed to resolve reference "quay.io/minio/minio:RELEASE.2025-02-07T23-21-09Z": unexpected status from HEAD request to https://quay.io/v2/minio/minio/manifests/RELEASE.2025-02-07T23-21-09Z: 401 Unauthorized
+
+--- docker manifest inspect attempts ---
+manifest_ref=minio/minio:RELEASE.2025-02-07T23-21-09Z
+manifest_exit_code=1
+errors:
+denied: requested access to the resource is denied
+unauthorized: authentication required
+
+manifest_ref=minio/mc:RELEASE.2025-02-04T04-57-56Z
+manifest_exit_code=1
+errors:
+denied: requested access to the resource is denied
+unauthorized: authentication required
+
+--- HTTP endpoint checks (no credentials) ---
+endpoint=https://hub.docker.com/v2/repositories/minio/minio/
+curl_exit_code=0 http_status=404
+body_excerpt={"message":"object not found","errinfo":{}}
+
+endpoint=https://hub.docker.com/v2/repositories/minio/mc/
+curl_exit_code=0 http_status=404
+body_excerpt={"message":"object not found","errinfo":{}}
+
+endpoint=https://hub.docker.com/v2/repositories/minio/minio/tags/RELEASE.2025-02-07T23-21-09Z
+curl_exit_code=0 http_status=404
+body_excerpt={"message":"object not found","errinfo":{}}
+
+endpoint=https://hub.docker.com/v2/repositories/minio/mc/tags/RELEASE.2025-02-04T04-57-56Z
+curl_exit_code=0 http_status=404
+body_excerpt={"message":"object not found","errinfo":{}}
+
+endpoint=https://quay.io/api/v1/repository/minio/minio
+curl_exit_code=0 http_status=401
+body_excerpt={"detail": "Requires authentication", "error_message": "Requires authentication", "error_type": "invalid_token", "title": "invalid_token", "type": "https://quay.io/api/v1/error/invalid_token", "status": 401} 
+
+endpoint=https://quay.io/api/v1/repository/minio/mc
+curl_exit_code=0 http_status=401
+body_excerpt={"detail": "Requires authentication", "error_message": "Requires authentication", "error_type": "invalid_token", "title": "invalid_token", "type": "https://quay.io/api/v1/error/invalid_token", "status": 401} 
+
+endpoint=https://raw.githubusercontent.com/minio/minio/master/README.md
+curl_exit_code=0 http_status=200
+body_excerpt=37:## Source-Only Distribution
+body_excerpt=39:**Important:** The MinIO community edition is now distributed as source code only. We will no longer provide pre-compiled binary releases for the community version.
+body_excerpt=46:2. **Build a Docker image** from the provided Dockerfile
+body_excerpt=52:Historical pre-compiled binary releases remain available for reference but are no longer maintained:
+body_excerpt=101:The following command builds the Docker image using the default `Dockerfile` in the root project directory with the repository and image tag `myminio:minio`
+body_excerpt=115:You can modify the `Dockerfile` and `dockerscripts/docker-entrypoint.sh` as-needed to reflect your specific image requirements.
+
+--- Docker Hub anonymous registry token scope (token value not recorded) ---
+repo=minio/minio token_http_status=200
+token_present=True jwt_payload_access=[]
+repo=minio/mc token_http_status=200
+token_present=True jwt_payload_access=[]
+
+--- Registry manifest requests using anonymous token (token not recorded) ---
+manifest_endpoint=https://registry-1.docker.io/v2/minio/minio/manifests/RELEASE.2025-02-07T23-21-09Z
+http_status=401
+response_header=content-type: application/json
+response_header=www-authenticate: Bearer realm="https://auth.docker.io/token",service="registry.docker.io",scope="repository:minio/minio:pull",error="insufficient_scope"
+body_excerpt={"errors":[{"code":"UNAUTHORIZED","message":"authentication required","detail":[{"Type":"repository","Class":"","Name":"minio/minio","Action":"pull"}]}]} 
+
+manifest_endpoint=https://registry-1.docker.io/v2/minio/mc/manifests/RELEASE.2025-02-04T04-57-56Z
+http_status=401
+response_header=content-type: application/json
+response_header=www-authenticate: Bearer realm="https://auth.docker.io/token",service="registry.docker.io",scope="repository:minio/mc:pull",error="insufficient_scope"
+body_excerpt={"errors":[{"code":"UNAUTHORIZED","message":"authentication required","detail":[{"Type":"repository","Class":"","Name":"minio/mc","Action":"pull"}]}]} 
+
+--- Upstream git tag availability ---
+git_ls_remote_command=git ls-remote --tags https://github.com/minio/minio.git 'RELEASE.2025-02-07T23-21-09Z'
+9755857e406f8d4cbd739d70eeeaaad8e01a5ee6	refs/tags/RELEASE.2025-02-07T23-21-09Z
+git_ls_remote_exit_code=0

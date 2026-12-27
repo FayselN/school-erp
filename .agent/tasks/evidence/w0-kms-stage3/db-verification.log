@@ -1,0 +1,213 @@
+=== W0 KMS Stage 3 Disposable PostgreSQL 18 Verification ===
+timestamp_utc=2026-12-26T08:08:29Z
+postgres_image=sp-pg18:verify (PostgreSQL 18 with pgsodium/pgaudit)
+synthetic_disposable_data_only=true
+
+--- Start disposable PG 18 container ---
+container_started=sp-stage3-pgfinal-35215
+container_ready=true
+server_version=18.7 (Debian 18.7-1.pgdg13+5)
+extensions_pre=0
+
+--- Bootstrap 001-003 as cluster superuser ---
+bootstrap_apply=db/bootstrap/001_extensions_and_schemas.sql exit=0
+bootstrap_apply=db/bootstrap/002_roles_and_privileges.sql exit=0
+bootstrap_apply=db/bootstrap/003_kms_registry_provisioner.sql exit=0
+
+--- Bootstrap 004 E1b provisioning login (first run + idempotent rerun) ---
+bootstrap_004_first_exit=0
+NOTICE:  role "svc_kms_registry_login" has already been granted membership in role "kms_registry_provisioner" by role "postgres"
+bootstrap_004_idempotent_exit=0
+role_matrix=app_controlled_writer:false:false,app_event_consumer:false:false,app_maintenance:false:false,app_outbox_relay:false:false,app_owner:false:false,app_platform_runtime:false:false,app_runtime:false:false,kms_registry_provisioner:false:false,sec_compliance_auditor:false:false,sec_trust_anchor_owner:false:false,svc_api_login:true:false,svc_checkpoint_repl_login:true:false,svc_compliance_auditor_login:true:false,svc_kms_registry_login:true:false,svc_maintenance_login:true:false,svc_migrator_login:true:false,svc_outbox_relay_login:true:false,svc_platform_login:true:false,svc_sec_anchor_login:true:false,svc_worker_login:true:false
+registry_login_memberships=kms_registry_provisioner:inherit=false:set=true
+extensions_post=pgaudit,pgsodium
+
+--- Set synthetic local password for Stage A runner login (not logged) ---
+stage_a_login_password_set_exit=0
+
+--- Stage A runner: 007 then 008 as svc_sec_anchor_login direct 5432 ---
+Stage A executing 007_db_chg_007_stage_a.sql (DB-CHG-007/1.4.8) sha256=ca7d23efba91f8ef01dc4338f2d9d6b31aeea96a8f60a741f6ff29ca38724aa5
+BEGIN
+SET
+DO
+CREATE TABLE
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:96: NOTICE:  column "revoked_at" of relation "kms_evidence_verification_keys" already exists, skipping
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:96: NOTICE:  column "revocation_reason" of relation "kms_evidence_verification_keys" already exists, skipping
+DO
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:100: NOTICE:  constraint "chk_kevk_retired" of relation "kms_evidence_verification_keys" does not exist, skipping
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:100: NOTICE:  constraint "chk_kevk_state" of relation "kms_evidence_verification_keys" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:142: NOTICE:  trigger "trg_kevk_immutable_pubkey" for relation "auth.kms_evidence_verification_keys" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:147: NOTICE:  trigger "trg_kevk_block_truncate" for relation "auth.kms_evidence_verification_keys" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+REVOKE
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:156: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text,pg_catalog.bool) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/007_db_chg_007_stage_a.sql:157: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+Stage A executing 008_db_chg_007_stage_a_kms_provisioning.sql (DB-CHG-007-KMS/1.0.0) sha256=f484ee3f6ae4b1693ca11ac9cf74e363da8ec097f1214a85f9b69898058dabcd
+BEGIN
+SET
+SET
+SET
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:221: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text,pg_catalog.bool) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:222: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION
+DROP FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+DO
+COMMIT
+Stage A migrations completed cleanly.
+stage_a_runner_exit=0
+
+--- Stage A 008 idempotent rerun (--only 008) ---
+Stage A executing 008_db_chg_007_stage_a_kms_provisioning.sql (DB-CHG-007-KMS/1.0.0) sha256=f484ee3f6ae4b1693ca11ac9cf74e363da8ec097f1214a85f9b69898058dabcd
+BEGIN
+SET
+SET
+SET
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+ALTER FUNCTION
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:221: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text,pg_catalog.bool) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:222: NOTICE:  function auth.verify_kms_evidence_envelope(text,uuid,pg_catalog.int2,uuid,text,text) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:223: NOTICE:  function auth.verify_kms_evidence_live(text,uuid,pg_catalog.int2,uuid,text,text) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:224: NOTICE:  function auth.verify_kms_evidence_historical(text,uuid,pg_catalog.int2,uuid,text,text) does not exist, skipping
+DROP FUNCTION
+psql:/home/faysel/02_projects/01_complete_fullstack/school-erp/db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql:225: NOTICE:  function auth._verify_kms_evidence_core(text,uuid,pg_catalog.int2,uuid,text,text,pg_catalog.bool) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+DO
+COMMIT
+Stage A migrations completed cleanly.
+stage_a_runner_only_008_exit=0
+
+--- Stage A committed contract presence ---
+verifier_signatures=3
+provisioning_functions=3
+
+--- E1b audit 001 (expected 0 = PASS) ---
+0
+audit_001_exit=0
+
+--- Audit 002 (expected BLOCKED pre-Stage-B: Stage B 008 transition objects/baseline chain unavailable under P1) ---
+psql:<stdin>:58: ERROR:  relation "internal_migrations.migration_audit_logs" does not exist
+LINE 51:     AND NOT EXISTS (SELECT 1 FROM internal_migrations.migrat...
+                                           ^
+audit_002_exit_expected_blocked_pre_stage_b=3
+
+--- Stage A/B SQL contract test (single rolled-back transaction) ---
+BEGIN; SET; CREATE FUNCTION x3; [transient synthetic pgsodium test-key set_config output omitted]; DO/SET/RESET/DO; register/retire/revoke calls completed;
+psql:<stdin>:617: NOTICE:  BLOCKED_STAGE_B_P1: Stage B 008 transition functions are not installed; transition tests not executed.
+ROLLBACK
+contract_sql_direct_exit=0
+
+--- DB harness (Stage A contract + P1 fail-closed; Stage B transition skipped BLOCKED P1) ---
+TAP version 13
+# Subtest: Stage 3 DB contract harness: manifest lineage, digests, and P1 status
+ok 1 - Stage 3 DB contract harness: manifest lineage, digests, and P1 status
+  ---
+  duration_ms: 5.083886
+  type: 'test'
+  ...
+# Subtest: Stage B runner fails closed on prerequisite P1 before any DB connection
+ok 2 - Stage B runner fails closed on prerequisite P1 before any DB connection
+  ---
+  duration_ms: 51.117303
+  type: 'test'
+  ...
+# Subtest: 008-kms-contract.test.sql executes on disposable PG 18 (Stage A always; Stage B when installed)
+ok 3 - 008-kms-contract.test.sql executes on disposable PG 18 (Stage A always; Stage B when installed)
+  ---
+  duration_ms: 157.581724
+  type: 'test'
+  ...
+# Subtest: Stage B 008 transition assertions executed (not just skipped)
+ok 4 - Stage B 008 transition assertions executed (not just skipped) # SKIP BLOCKED: prerequisite P1 unresolved (001_activity_3_2_base.sql, 002_db_chg_002.sql, 003_db_chg_003.sql, 004_db_chg_004.sql, 005_db_chg_005.sql, 006_db_chg_006.sql); full Stage B 001-008 chain/tamper/competing-runner transition tests cannot run without approved frozen baseline SQL
+  ---
+  duration_ms: 0.459775
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 310.228935
+db_harness_exit=0
+
+--- Stage B runner P1 fail-closed (no MIGRATOR_DB_URL required/used) ---
+BLOCKED: prerequisite P1 unresolved — 001_activity_3_2_base.sql is missing (sha256=null); materialize approved frozen baseline SQL verbatim before Stage B execution.
+stage_b_runner_p1_exit_expected_2=2

@@ -16,13 +16,45 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Run scripts/init-local-secrets.sh first}
       POSTGRES_DB: school_platform
+      # Consumed only by db/bootstrap/004 for the E1b provisioning login; never logged.
+      # Secret value is mounted per-file, not injected into service environment.
+      KMS_REGISTRY_DB_PASSWORD_FILE: /run/sp-secrets/kms_registry_db_password
     ports:
       - "127.0.0.1:5432:5432"
-    secrets:
-      - pgsodium_root_key
+    # Host .secrets/ stays 0700/0600. This root entrypoint copies only the
+    # pgsodium key and E1b registry bootstrap password into container tmpfs
+    # owned by postgres (mode 0400), then execs the official entrypoint, which
+    # drops to the postgres user.
+    entrypoint:
+      - /bin/sh
+      - /usr/local/bin/container-secret-init.sh
+      - --source
+      - /run/sp-host-secrets/pgsodium_root_key
+      - --dest
+      - /run/sp-secrets/pgsodium_root_key
+      - --owner
+      - "postgres:postgres"
+      - --mode
+      - "0400"
+      - --extra-source
+      - /run/sp-host-secrets/kms_registry_db_password
+      - --extra-dest
+      - /run/sp-secrets/kms_registry_db_password
+      - --extra-owner
+      - "postgres:postgres"
+      - --extra-mode
+      - "0400"
+      - --
+      - /usr/local/bin/docker-entrypoint.sh
+    command: ["postgres"]
     volumes:
-      - pg18_data:/var/lib/postgresql/data
+      - pg18_data:/var/lib/postgresql
       - ../db/bootstrap:/docker-entrypoint-initdb.d:ro
+      - ../.secrets/pgsodium_root_key:/run/sp-host-secrets/pgsodium_root_key:ro
+      - ../.secrets/kms_registry_db_password:/run/sp-host-secrets/kms_registry_db_password:ro
+      - ./docker/container-secret-init.sh:/usr/local/bin/container-secret-init.sh:ro
+    tmpfs:
+      - /run/sp-secrets:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=0,gid=0
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d school_platform"]
       interval: 5s
@@ -34,16 +66,39 @@ services:
   pgbouncer:
     image: edoburu/pgbouncer:v1.23.1-p0
     container_name: sp-pgbouncer
+    # Root only for the short secret-bootstrap entrypoint; it drops to the
+    # postgres user before exec'ing the image entrypoint/pgbouncer process.
+    user: "0:0"
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       PGPASSWORD: ${SVC_API_DB_PASSWORD:?Run scripts/init-local-secrets.sh first}
+      AUTH_FILE: /run/sp-secrets/userlist.txt
+    entrypoint:
+      - /bin/sh
+      - /usr/local/bin/container-secret-init.sh
+      - --source
+      - /run/sp-host-secrets/pgbouncer_userlist.txt
+      - --dest
+      - /run/sp-secrets/userlist.txt
+      - --owner
+      - "postgres:postgres"
+      - --mode
+      - "0400"
+      - --drop-user
+      - postgres
+      - --
+      - /entrypoint.sh
+    command: ["/usr/bin/pgbouncer", "/etc/pgbouncer/pgbouncer.ini"]
     ports:
       - "127.0.0.1:6432:5432"
     volumes:
       - ./pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
-      - ../.secrets/pgbouncer_userlist.txt:/etc/pgbouncer/userlist.txt:ro
+      - ../.secrets/pgbouncer_userlist.txt:/run/sp-host-secrets/pgbouncer_userlist.txt:ro
+      - ./docker/container-secret-init.sh:/usr/local/bin/container-secret-init.sh:ro
+    tmpfs:
+      - /run/sp-secrets:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=0,gid=0
     healthcheck:
       # Verifies actual SCRAM-SHA-256 authenticated connectivity through PgBouncer
       test: ["CMD-SHELL", "psql -h 127.0.0.1 -p 5432 -U svc_api_login -d school_platform -c 'SELECT 1;' >/dev/null 2>&1"]
@@ -56,14 +111,30 @@ services:
   redis:
     image: redis:7.4-alpine
     container_name: sp-redis7
-    command: ["redis-server", "--appendonly", "yes", "--aclfile", "/usr/local/etc/redis/users.acl"]
+    command: ["redis-server", "--appendonly", "yes", "--aclfile", "/run/sp-secrets/redis.acl"]
     environment:
       REDIS_API_PASS: ${REDIS_API_PASS:?Run scripts/init-local-secrets.sh first}
+    entrypoint:
+      - /bin/sh
+      - /usr/local/bin/container-secret-init.sh
+      - --source
+      - /run/sp-host-secrets/redis.acl
+      - --dest
+      - /run/sp-secrets/redis.acl
+      - --owner
+      - "redis:redis"
+      - --mode
+      - "0400"
+      - --
+      - /usr/local/bin/docker-entrypoint.sh
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
-      - ../.secrets/redis.acl:/usr/local/etc/redis/users.acl:ro
+      - ../.secrets/redis.acl:/run/sp-host-secrets/redis.acl:ro
+      - ./docker/container-secret-init.sh:/usr/local/bin/container-secret-init.sh:ro
       - redis_data:/data
+    tmpfs:
+      - /run/sp-secrets:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=0,gid=0
     healthcheck:
       test: ["CMD-SHELL", "redis-cli --user redis_api --pass \"$REDIS_API_PASS\" ping | grep -q PONG"]
       interval: 5s
@@ -116,17 +187,56 @@ services:
       context: ..
       dockerfile: infra/docker/kms-local.Dockerfile
     container_name: sp-kms-local
+    # Root only for the short tmpfs secret-copy entrypoint; drops to node (uid 1000) before exec.
+    user: "0:0"
+    read_only: true
     environment:
       PORT: 8088
       KMS_ENV: local-dev-only
+      KMS_LOCAL_BIND_HOST: 0.0.0.0
+      KMS_LOCAL_DELETION_DELAY_SECONDS: 604800
+      KMS_LOCAL_FAULT_MODE: none
+      KMS_LOCAL_MAINTENANCE_TOKEN_FILE: /run/sp-secrets/maintenance-worker-token
+      KMS_LOCAL_KMS_WORKER_TOKEN_FILE: /run/sp-secrets/kms-worker-token
+    entrypoint:
+      - /bin/sh
+      - /usr/local/bin/container-secret-init.sh
+      - --source
+      - /run/sp-host-secrets/kms_local_maintenance_worker_token
+      - --dest
+      - /run/sp-secrets/maintenance-worker-token
+      - --owner
+      - "1000:1000"
+      - --mode
+      - "0400"
+      - --extra-source
+      - /run/sp-host-secrets/kms_local_kms_worker_token
+      - --extra-dest
+      - /run/sp-secrets/kms-worker-token
+      - --extra-owner
+      - "1000:1000"
+      - --extra-mode
+      - "0400"
+      - --drop-user
+      - node
+      - --
+      - node
+      - /app/server.mjs
     ports:
       - "127.0.0.1:8088:8088"
+    volumes:
+      - ../.secrets/kms_local_maintenance_worker_token:/run/sp-host-secrets/kms_local_maintenance_worker_token:ro
+      - ../.secrets/kms_local_kms_worker_token:/run/sp-host-secrets/kms_local_kms_worker_token:ro
+      - ./docker/container-secret-init.sh:/usr/local/bin/container-secret-init.sh:ro
+    tmpfs:
+      - /run/sp-secrets:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=0,gid=0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8088/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - sp-net
-
-secrets:
-  pgsodium_root_key:
-    file: ../.secrets/pgsodium_root_key
 
 volumes:
   pg18_data:

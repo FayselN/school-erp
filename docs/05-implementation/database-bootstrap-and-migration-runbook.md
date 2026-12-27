@@ -1,21 +1,23 @@
-# Phase 4: Implementation Preparation — Document 4.4: Migration & Database Bootstrap Runbook (v1.8)
+# Phase 4: Implementation Preparation — Document 4.4: Migration & Database Bootstrap Runbook (v1.10)
 
 **Project:** AI-Powered Multi-Tenant School Management, Collaboration & Intelligent Workflow Platform
 
 **Phase:** Phase 4 — Implementation Preparation (Document 4 of 6)  
-**Last Updated:** 2026-12-23
+**Last Updated:** 2026-12-26
 
-**Version:** 1.8 (Supersedes v1.7; closes Finding 4.4-10)
+**Version:** 1.10 (Supersedes v1.9; corrective reconciliation under `PLAN-W0-KMS-S3-REMEDIATION-001` / `APR-FRZ-01`; Stage 3 implementation remains NOT ACCEPTED)
 
-**Status:** APPROVED — FROZEN
+**Status:** **APPROVED — FROZEN** (v1.10 corrective revision approved under `APR-FRZ-01`; this document status is separate from Stage 3 implementation acceptance — Stage 3 implementation is **NOT ACCEPTED**, runtime re-verification is **NOT RUN/BLOCKED**, and independent re-review is required)
 
-> **Gate Boundary Notice:** All Phase 2 (v1.3), Phase 3 (3.1–3.5, DB-CHG-007 v1.4.8), Document 4.1 (v1.1), Document 4.2 (v1.1), and Document 4.3 (v1.6) baselines are **APPROVED — FROZEN** and are not reopened here. Gate 2 Runtime Verification remains **PENDING**. No application code is written until all six Phase 4 preparation documents are reviewed and approved.
+> **Gate Boundary Notice:** All Phase 2 (v1.3), Phase 3 (3.1–3.5, DB-CHG-007 v1.4.8), Document 4.1 (v1.1), Document 4.2 (v1.3), Document 4.3 (v1.8), and Document 4.4 v1.9 baselines are **APPROVED — FROZEN** and are not reopened here. Gate 2 Runtime Verification remains **PENDING**. This v1.10 corrective revision records the approved `DEC-01` Option 1 fresh-install order, Stage A/B `008` corrective updates, approved `APR-SQL-04` Stage B `009` durable maintenance pending/retry state, bootstrap secret-file handling, and corrected audit/checklist records; frozen `DB-CHG-007 v1.4.8` and `007` files are untouched. Stage 3 implementation remains **NOT ACCEPTED**; runtime re-verification of corrective changes is **NOT RUN/BLOCKED**; independent re-review is required.
 
-## Revision Summary (v1.7 → v1.8)
+## Revision Summary (v1.8 → v1.10)
 
-|**Finding**|**Severity**|**Resolution Applied**|
+|**Finding / Scope**|**Severity**|**Resolution Applied**|
 |---|---|---|
-|**4.4-10**|High|Closed stale migration eligibility after lock wait in **§5.3.A**: inside each per-file `BEGIN; SET LOCAL ROLE app_owner; ... COMMIT;` transaction, every Stage B runner must now acquire the shared database-scoped advisory transaction lock (`pg_advisory_xact_lock`), re-read `internal_migrations.migration_audit_logs` (or confirm `EMPTY_BOOTSTRAPPED` for `001_activity_3_2_base.sql`), recompute the live catalog fingerprint, revalidate the contiguous prefix/predecessor/pre-migration fingerprint, and confirm the target migration is still the next eligible migration before executing DDL/data changes and inserting its audit record. If another runner committed the migration while waiting on the lock, the waiting runner exits cleanly without re-executing DDL or inserting a duplicate audit row. Added competing-runner commit-path and rollback-path CI tests to **§6**.|
+|**Corrective Reconciliation (`PLAN-W0-KMS-S3-REMEDIATION-001` / `APR-FRZ-01` / `APR-SQL-04`)**|High|v1.10: documented approved `DEC-01` Option 1 order (`Stage A 007 → Stage B 001–007 → Stage A 008 → Stage B 008 → Stage B 009`), phase-aware runners and fail-closed missing-baseline behavior; bootstrap `004` secret-file `KMS_REGISTRY_DB_PASSWORD_FILE` tmpfs handling with both-set rejection and env fallback (`WP-05`); corrected Stage A `008` digest and Stage B `008` strictness/ACL assertions (`WP-02`); added approved `APR-SQL-04` Stage B `009` (`DB-CHG-007-KMS` `1.1.0`) durable `internal_maintenance.kms_pending_operations` state with 9 hardened functions, RLS, execute-only grants, and audit `003` (`WP-03`); corrected audit `002` assertions under `DEC-05` (complete four-function grant/owner/`PUBLIC`/`MAINTAIN` checks; removed inaccurate guard-presence claim); recorded provisioning duplicate warning under `DEC-04`; distinguished document approval/freeze from Stage 3 **NOT ACCEPTED** / runtime **NOT RUN/BLOCKED** / independent re-review required.|
+|**KMS Stage 3 (`CR-KMS-001/002/003/005`) — v1.9**|High|Documented Stage A `008` (verifier `requestId`/`responseStatus='SUCCEEDED'` replacement + E1b `sec_trust_anchor_owner` provisioning functions) after frozen `007`; Stage B `008` (6-argument transition functions + `CR-KMS-002` effective-time guards preserving `ALREADY_CANCELLED`) in manifest seq 8; tenth login `svc_kms_registry_login` → `kms_registry_provisioner` via bootstrap `003`/`004` (direct `5432`, idempotent, hidden generated password); operational provisioning separate from DDL; added post-migration audits `001_kms_provisioner_contract.sql` and `002_kms_verifier_transition_contract.sql`; Stage B baseline `001`–`006` P1/W0-D2 blocker recorded honestly.|
+|*Prior v1.8* **4.4-10**|High|Closed stale migration eligibility after lock wait in **§5.3.A** (historical revision preserved).|
 
 ## 1. Purpose & Requirement Provenance
 
@@ -34,7 +36,8 @@ Every database operation runs under the least-privileged login principal authori
 |---|---|---|---|
 |**Cluster Superuser (Bootstrap-only)**|Direct `5432`|Superuser|One-time cluster initialization (`db/bootstrap/`): install extensions (`pgsodium`, `pgaudit`), create schemas, provision the non-superuser role hierarchy, and lock away superuser credentials. Never executes Stage A/B migrations or application workloads.|
 |`svc_sec_anchor_login`|Direct `5432`|`sec_trust_anchor_owner` (`NOLOGIN`)|Executes `db/migrations/stage-a-security/` exclusively. Owns `auth.kms_evidence_verification_keys` and `auth._verify_kms_evidence_core` / `verify_kms_evidence_live` / `verify_kms_evidence_historical`.|
-|`svc_migrator_login`|Direct `5432`|`app_owner` (`NOLOGIN`)|Executes `db/migrations/stage-b-app/` exclusively after Stage A commits. Owns application tables, `app_writes.*`, `internal_maintenance.*`, and `internal_migrations.migration_audit_logs`.|
+|`svc_migrator_login`|Direct `5432`|`app_owner` (`NOLOGIN`)|Executes `db/migrations/stage-b-app/` exclusively after Stage A commits (under the approved `DEC-01` phase order). Owns application tables, `app_writes.*`, `internal_maintenance.*` (including Stage B `009` durable `kms_pending_operations` maintenance state), and `internal_migrations.migration_audit_logs`.|
+|`svc_kms_registry_login`|Direct `5432`|`kms_registry_provisioner` (`NOLOGIN`, E1b)|Registered in bootstrap `003`/`004`. Member only of `kms_registry_provisioner` (`INHERIT FALSE`); executes only the three `sec_trust_anchor_owner`-owned hardened `SECURITY DEFINER` provisioning functions (`auth.register_kms_evidence_verification_key`, `auth.retire_kms_evidence_verification_key`, `auth.revoke_kms_evidence_verification_key`). Schema `USAGE` only on `auth`; zero table privileges, zero DDL, zero runtime/worker privileges. Used by `scripts/provision-local-kms-verification-keys.mjs` (public key material only).|
 |`svc_compliance_auditor_login`|Direct `5432`|`sec_compliance_auditor` (`NOLOGIN`)|Dedicated `LOGIN NOINHERIT` principal with narrowly scoped membership in `sec_compliance_auditor`. Executes `SET LOCAL ROLE sec_compliance_auditor` inside read-only audit transactions to invoke `auth.verify_kms_evidence_historical(...)` and inspect `internal_migrations.migration_audit_logs`. Zero application DDL or write privileges.|
 |**Runtime / Worker Logins**|PgBouncer `6432` (`api`, `worker`) / Direct `5432` (`maintenance`, `outbox`, `checkpoint_repl`)|`app_runtime`, `app_event_consumer`, `app_maintenance`, `app_outbox_relay`, `app_controlled_writer`|Application runtime only; zero DDL privileges. Note: `svc_kms_worker` has no PostgreSQL login.|
 
@@ -58,9 +61,11 @@ Executed once per new PostgreSQL 18 cluster (local Docker init, disposable CI co
 
     - Create schemas: `auth`, `internal_migrations`, `internal_maintenance`, `app_writes`, and harden `public` (`REVOKE CREATE ON SCHEMA public FROM PUBLIC`).
 
-    - Create all `NOLOGIN` group/owner roles: `sec_trust_anchor_owner`, `app_owner`, `app_runtime`, `app_event_consumer`, `app_platform_runtime`, `app_outbox_relay`, `app_maintenance`, `app_controlled_writer`, `sec_compliance_auditor`.
+    - Create all `NOLOGIN` group/owner roles: `sec_trust_anchor_owner`, `app_owner`, `app_runtime`, `app_event_consumer`, `app_platform_runtime`, `app_outbox_relay`, `app_maintenance`, `app_controlled_writer`, `sec_compliance_auditor`, plus the E1b KMS provisioning role `kms_registry_provisioner` created by `db/bootstrap/003_kms_registry_provisioner.sql` (no table ownership, `USAGE` only on schema `auth`, execute-only on the three provisioning functions; hardened against public/runtime privilege leakage including PostgreSQL 18 `MAINTAIN`).
 
-    - Create all `LOGIN NOINHERIT` service principals: `svc_sec_anchor_login`, `svc_migrator_login`, `svc_compliance_auditor_login`, `svc_api_login`, `svc_worker_login`, `svc_maintenance_login`, `svc_outbox_relay_login`, `svc_platform_login`, `svc_checkpoint_repl_login`, granting each only its narrowly scoped `NOLOGIN` role membership.
+    - Create all `LOGIN NOINHERIT` service principals: `svc_sec_anchor_login`, `svc_migrator_login`, `svc_compliance_auditor_login`, `svc_api_login`, `svc_worker_login`, `svc_maintenance_login`, `svc_outbox_relay_login`, `svc_platform_login`, `svc_checkpoint_repl_login`, plus the E1b KMS provisioning login `svc_kms_registry_login` created idempotently by `db/bootstrap/004_kms_registry_provisioner_login.sh` (member only of `kms_registry_provisioner` with `INHERIT FALSE`; direct `5432` only). Bootstrap `004` reads the password from `KMS_REGISTRY_DB_PASSWORD_FILE` (preferred tmpfs secret file, e.g. `/run/sp-secrets/kms_registry_db_password`) or env `KMS_REGISTRY_DB_PASSWORD` fallback; if both are set it fails closed (`WP-05`); secrets are never printed/passed in argv, granting each login only its narrowly scoped `NOLOGIN` role membership.
+
+    - **Bootstrap execution order:** `001_extensions_and_schemas.sql`, `002_roles_and_privileges.sql`, `003_kms_registry_provisioner.sql`, then `bash db/bootstrap/004_kms_registry_provisioner_login.sh` (idempotent on rerun; refuses duplicate/inconsistent roles). Local Compose mounts host `.secrets/kms_registry_db_password` per file into tmpfs and sets `KMS_REGISTRY_DB_PASSWORD_FILE=/run/sp-secrets/kms_registry_db_password` (never the password in service env). Existing clusters require an audited versioned bootstrap maintenance path for the new principal; never drop/recreate the cluster.
 
     - Grant `USAGE, CREATE` on schema `auth` to `sec_trust_anchor_owner` and `app_owner`; grant `USAGE, CREATE` on `public`, `internal_migrations`, `internal_maintenance`, and `app_writes` to `app_owner`; grant `USAGE` on `internal_migrations` to `sec_compliance_auditor` (with read-only `SELECT` on `internal_migrations.migration_audit_logs` granted upon table creation in `001_activity_3_2_base.sql` or Legacy Baseline Adoption).
 
@@ -90,16 +95,28 @@ Before executing Stage A or Stage B against any staging or production database, 
 
 - **Pre-Execution File Hygiene:** Confirm raw `.sql` files contain zero Markdown escaping artifacts (e.g., `ARRAY[]::aclitem[]`, `::regclass` unescaped).
 
-- **Execution Command:**
+- **Execution Command (Approved `DEC-01` Option 1 Fresh-Install Order):**
+
+    The approved fresh-install order is `Stage A 007 → Stage B 001–007 → Stage A 008 → Stage B 008 → Stage B 009`. Stage A `007` must commit first; Stage B `001`–`007` then run before Stage A `008` because frozen `DB-CHG-007` Stage B `007` requires the Stage A `007` security anchor and establishes `DB-CHG-007` `1.4.8` before the versioned KMS migrations; Stage A `008` then installs the corrected verifier/provisioning contract required by Stage B `008`; Stage B `008` and `009` complete the transition and durable maintenance state contracts. Use the phase-aware runners (`node db/runner/migrate-stage-a.mjs --only 007`, `node db/runner/migrate-stage-b.mjs --only 001..007`, `node db/runner/migrate-stage-a.mjs --only 008`, then `node db/runner/migrate-stage-b.mjs` for `008`→`009`, or the equivalent runner phase flags); any runner invocation that would violate this order or encounters P1-missing baseline `001`–`006` fails closed.
 
     ```bash
+    # Stage A 007 (frozen security anchor)
     psql "$SEC_ANCHOR_DB_URL" -v ON_ERROR_STOP=1 \
       -f db/migrations/stage-a-security/007_db_chg_007_stage_a.sql
+    # Stage B 001 -> 007 via manifest runner (requires P1 verbatim baseline files)
+    node db/runner/migrate-stage-b.mjs --only 007
+    # Stage A 008 (versioned KMS provisioning/verifier contract)
+    psql "$SEC_ANCHOR_DB_URL" -v ON_ERROR_STOP=1 \
+      -f db/migrations/stage-a-security/008_db_chg_007_stage_a_kms_provisioning.sql
+    # Stage B 008 -> 009 via manifest runner
+    node db/runner/migrate-stage-b.mjs
     ```
+
+    - **Ordering & Digests:** Stage A `007_db_chg_007_stage_a.sql` (frozen `DB-CHG-007` `1.4.8`, SHA-256 `ca7d23efba91f8ef01dc4338f2d9d6b31aeea96a8f60a741f6ff29ca38724aa5`) commits first. Versioned Stage A `008_db_chg_007_stage_a_kms_provisioning.sql` (`DB-CHG-007-KMS` `1.0.0`, corrective SHA-256 `c6fd2a41b14a0686e6421f74bc81cc54c6f84d2ed0c56871b5969f989d422aa1`) commits after Stage B `007` and before Stage B `008`/`009`. `db/runner/migrate-stage-a.mjs` supports full `007`→`008` with the approved order or `--only` phase execution; it requires `SEC_ANCHOR_DB_URL` and synthetic `PGPASSWORD` via environment only (never argv/logs). Historical pre-corrective Stage A `008` SHA-256 `f484ee3f6ae4b1693ca11ac9cf74e363da8ec097f1214a85f9b69898058dabcd` is preserved in the addendum history and is superseded by the corrective file.
 
 - **Single Authoritative Transaction Boundary:** `--single-transaction` is not passed to `psql`; the Stage A script's own explicit `BEGIN; SET LOCAL ROLE sec_trust_anchor_owner; ... COMMIT;` is the sole transaction boundary.
 
-- **What Stage A Enforces (DB-CHG-007 v1.4.8):**
+- **What Stage A `007` Enforces (frozen DB-CHG-007 v1.4.8):**
 
     - Verifies `pgsodium.crypto_sign_verify_detached` availability.
 
@@ -109,6 +126,16 @@ Before executing Stage A or Stage B against any staging or production database, 
 
     - Installs `auth._verify_kms_evidence_core`, `auth.verify_kms_evidence_live` (`GRANT EXECUTE` to `app_owner` only), and `auth.verify_kms_evidence_historical` (`GRANT EXECUTE` to `sec_compliance_auditor` only).
 
+- **What Stage A `008` Enforces (DB-CHG-007-KMS `1.0.0`, `CR-KMS-001` A1 + `CR-KMS-003` E1b):**
+
+    - Preflight verifies `session_user=svc_sec_anchor_login`, `current_user=sec_trust_anchor_owner`, `pgsodium` function, Stage A `007` table/triggers, and bootstrap roles `kms_registry_provisioner`/`svc_kms_registry_login` including the required membership; any mismatch aborts fail-closed (`23514`/`42501`).
+
+    - Adds the three E1b provisioning functions owned by `sec_trust_anchor_owner`, `SECURITY DEFINER`, `SET search_path = pg_catalog, pg_temp`: `auth.register_kms_evidence_verification_key(p_kid TEXT, p_public_key_bytes BYTEA)`, `auth.retire_kms_evidence_verification_key(p_kid TEXT)`, `auth.revoke_kms_evidence_verification_key(p_kid TEXT, p_reason TEXT)`. `EXECUTE` is granted only to `kms_registry_provisioner`; `PUBLIC` and all runtime/worker/service roles are revoked; table ACLs on `auth.kms_evidence_verification_keys` are defensively revoked from all non-owner roles. Functions accept public material only, never private keys or arbitrary columns, and enforce kid format (1–128 chars), exact 32-byte Ed25519 public key, `ACTIVE_SIGNING → RETIRED_VERIFY_ONLY → REVOKED_COMPROMISED` transitions with `FOR UPDATE` locking and timestamps.
+
+    - Drops old verifier overloads (no insecure fallback) and replaces `auth._verify_kms_evidence_core`/`verify_kms_evidence_live`/`verify_kms_evidence_historical` with `p_expected_request_id UUID` and `p_expected_response_status TEXT` parameters; live/historical grants remain `app_owner` and `sec_compliance_auditor` only. Verification requires canonical lowercase UUIDv7 `requestId` matching the expected UUID and `responseStatus = 'SUCCEEDED'` in both expected parameter and envelope JSON string; failure envelopes are never accepted as PostgreSQL evidence.
+
+    - **Operational provisioning step (separate from DDL):** After `kms-local` starts and exposes verification public key(s), run `node scripts/provision-local-kms-verification-keys.mjs` with `SEC_ANCHOR_DB_URL`/`KMS_REGISTRY_DB_URL`, synthetic `PGPASSWORD`/`KMS_REGISTRY_DB_PASSWORD` (or secret-file-supported env), and local `kms-local` endpoint; supports dry-run, register, existence-only duplicate handling under approved `DEC-04` Option A (documented no-op; emits warning `"Stored public-key equality was NOT verified"` because stored equality is not checked), retire, and revoke. Public keys only; never send private keys/seed to DB/SQL/logs. Historical disposable PG 18 evidence recorded the flow `ACTIVE_SIGNING → RETIRED_VERIFY_ONLY → REVOKED_COMPROMISED` with no secret output; that evidence predates the corrective `DEC-04` warning changes and has not been re-run after corrective edits (`WP-06` runtime **NOT RUN/BLOCKED**).
+
 - **Stage A Commit Gate:** Stage B must not be invoked unless Stage A exits with code `0` and commits cleanly.
 
 ## 5. Step 3 — Stage B: Application Migration (`db/migrations/stage-b-app/`)
@@ -117,7 +144,7 @@ Before executing Stage A or Stage B against any staging or production database, 
 
 ### 5.1 Ordered Migration Manifest & Audit Contract
 
-Every Stage B migration (`001` through `007`, and all future migrations) is governed by a checked-in, immutable manifest (`db/migrations/stage-b-app/manifest.json`) and a crash-consistent in-transaction audit contract:
+Every Stage B migration (`001` through `009`, and all future migrations) is governed by a checked-in, immutable manifest (`db/migrations/stage-b-app/manifest.json`) and a crash-consistent in-transaction audit contract:
 
 - **Unique, Immutable Identity:** Every Stage B migration file has a unique, immutable `(migration_id, migration_version)` pair and SHA-256 file digest recorded in `manifest.json`, along with its exact predecessor and expected pre-/post-migration catalog fingerprint.
 
@@ -125,7 +152,7 @@ Every Stage B migration (`001` through `007`, and all future migrations) is gove
 
     - `001_activity_3_2_base.sql` (or Legacy Baseline Adoption for pre-manifest databases) ensures `internal_migrations.migration_audit_logs` exists (owned by `app_owner`, read-only `SELECT` granted to `sec_compliance_auditor`, zero runtime/worker access) with a unique constraint on `(migration_id, migration_version)` and a single-row uniqueness guard on `migration_id = 'LEGACY_BASELINE_ADOPTION'`.
 
-    - Every Stage B migration file (`001` through `007`) inserts its own completion row into `internal_migrations.migration_audit_logs` inside the same `BEGIN; SET LOCAL ROLE app_owner; ... COMMIT;` transaction as its DDL and data changes—never as a separate post-commit write by the runner.
+    - Every Stage B migration file (`001` through `009`) inserts its own completion row into `internal_migrations.migration_audit_logs` inside the same `BEGIN; SET LOCAL ROLE app_owner; ... COMMIT;` transaction as its DDL and data changes—never as a separate post-commit write by the runner.
 
     - Consequently, if a migration fails or the process crashes before `COMMIT`, PostgreSQL rolls back both the DDL/data changes and the audit record atomically; if it commits, the audit record is durably present in the exact same commit.
 
@@ -140,6 +167,14 @@ Every Stage B migration (`001` through `007`, and all future migrations) is gove
 |5|`005_db_chg_005.sql`|`DB-CHG-005` / `1.0.0`|`DB-CHG-004` / `1.0.0`|`FP_DB_CHG_005`|
 |6|`006_db_chg_006.sql`|`DB-CHG-006` / `1.5.1`|`DB-CHG-005` / `1.0.0`|`FP_DB_CHG_006`|
 |7|`007_db_chg_007_stage_b.sql`|`DB-CHG-007` / `1.4.8`|`DB-CHG-006` / `1.5.1` (or a verified Legacy Baseline Adoption record for `V1_0`–`V1_4_EQUIVALENT`)|`FP_DB_CHG_007_V1_4_8`|
+|8|`008_db_chg_007_stage_b_kms_contract.sql`|`DB-CHG-007-KMS` / `1.0.0`|`DB-CHG-007` / `1.4.8`|`FP_DB_CHG_007_KMS_V1_0_0`|
+|9|`009_db_chg_007_stage_b_maintenance_state.sql`|`DB-CHG-007-KMS` / `1.1.0`|`DB-CHG-007-KMS` / `1.0.0`|`FP_DB_CHG_007_KMS_V1_1_0`|
+
+**Stage B `008` Contract (`CR-KMS-001` A1 / `CR-KMS-002` A; corrective `WP-02`):** Runs as `svc_migrator_login` → `SET LOCAL ROLE app_owner` direct `5432` under the shared `internal_migrations.stage_b_lock` advisory transaction lock with seven post-lock revalidation checks (roles; Stage A `008` verifier signatures; Stage A `008` E1b provisioning functions/grants/no runtime table privilege; old verifier overloads absent; prerequisite tables; `internal_migrations.migration_audit_logs` present; target `DB-CHG-007-KMS`/`1.0.0` not committed and latest audit row is `DB-CHG-007`/`1.4.8`). Drops old 5-argument `internal_maintenance.*` transitions and installs 6-argument functions adding `p_request_id UUID` between `p_disposition_operation_id` and `p_kms_key_arn`: `record_kms_deletion_scheduled`, `cancel_kms_deletion_for_legal_hold`, `confirm_kms_key_destroyed`, `record_kms_cancellation_failed_key_destroyed`; all owned by `app_owner`, `SECURITY DEFINER`, fixed `search_path`, `EXECUTE` to `app_maintenance` only with explicit `PUBLIC` and runtime/worker revocation assertions and owner checks. `cancel_kms_deletion_for_legal_hold` preserves idempotent `ALREADY_CANCELLED` then requires `NOW() < kms_deletion_effective_at` (equality/after rejects `23514` with zero mutation); `record_kms_cancellation_failed_key_destroyed` requires `NOW() >= kms_deletion_effective_at` (earlier/null rejects `23514` with zero mutation). Inserts one atomic audit row `DB-CHG-007-KMS`/`1.0.0` with `pre_fingerprint=FP_DB_CHG_007_V1_4_8`, `post_fingerprint=FP_DB_CHG_007_KMS_V1_0_0`, `cr_refs=['CR-KMS-001','CR-KMS-002']`. Corrective SHA-256 `82d99989d89fea6ac202bd6d2fcf3bdd33b0cafb4855bccc05daecefd578daf0`.
+
+**Stage B `009` Maintenance-State Contract (`APR-SQL-04`; `DEC-06`):** Runs as `svc_migrator_login` → `SET LOCAL ROLE app_owner` direct `5432` under the shared `stage_b_lock` with pre-lock/post-lock lineage checks and inserts one atomic audit row `DB-CHG-007-KMS`/`1.1.0` (`pre_fingerprint=FP_DB_CHG_007_KMS_V1_0_0`, `post_fingerprint=FP_DB_CHG_007_KMS_V1_1_0`). Adds the durable `internal_maintenance.kms_pending_operations` pending/retry state table owned by `app_owner` with RLS and zero direct table `SELECT`/DML/`MAINTAIN` grants to `app_maintenance`, `app_runtime`, or runtime/worker roles. Creates 9 hardened `SECURITY DEFINER` functions owned by `app_owner` with fixed `search_path = pg_catalog, pg_temp` and execute-only grants to `app_maintenance` (disposition state plus bounded retry/pending state): `upsert_kms_pending_operation`, `get_kms_pending_operation` (returns only `status = 'PENDING'`), `mark_kms_pending_operation_in_flight`, `record_kms_pending_operation_success`, `record_kms_failed_attempt` (accepts only retryable `KMS_THROTTLED`/`KMS_UNAVAILABLE` with `next_attempt_at > NOW()`; dead-letters when `attempt_count >= max_attempts`), `list_due_kms_pending_operations` (returns `due_reason` `RETRY_DUE` / `RECONCILIATION_PENDING` / `REQUEST_TIMEOUT`), `claim_kms_retry_operation`, `claim_kms_reconciliation_operation`, and `dead_letter_kms_pending_operation`; retry/reconciliation claims rotate `request_id` to a fresh UUID and enforce due/status/attempt bounds. Entry 9 corrective SHA-256 `f36cf725a25f4b0c02a8b294c7063de7b452fbbdd6c97ff1cf7e91b71831ba5b`.
+
+**Manifest P1 Blocker (Current):** `db/migrations/stage-b-app/manifest.json` is contiguous `001`–`009`; entries `001`–`006` have `sha256: null` and `digest_status: BLOCKED_P1_W0_D2_BASELINE_SQL_MISSING` because approved frozen baseline SQL is unavailable. `db/runner/migrate-stage-b.mjs` fails closed with exit 2 before any DB connection; SQL is never fabricated/reconstructed. Stage B `008`/`009` execution, audits `002`/`003`, transition boundary/maintenance-state assertions, and tamper/competing-runner tests remain `BLOCKED` until W0-D2 materializes `001`–`006` verbatim from approved frozen baselines under separate `APR-W0D2-01` authorization.
 
 ### 5.2 Per-File Transaction, Shared Database-Scoped Lock & Timeout Model
 
@@ -149,7 +184,7 @@ psql "$MIGRATOR_DB_URL" -v ON_ERROR_STOP=1 \
   -f db/migrations/stage-b-app/<migration_file>.sql
 
 ```
-- **Mandatory Shared Database-Scoped Lock:** Every Stage B execution path—including the ordinary manifest runner, every Stage B migration file (`001` through `007`), and Legacy Baseline Adoption—must acquire the exact same database-scoped advisory transaction lock immediately after `BEGIN; SET LOCAL ROLE app_owner;`:
+- **Mandatory Shared Database-Scoped Lock:** Every Stage B execution path—including the ordinary manifest runner, every Stage B migration file (`001` through `009`), and Legacy Baseline Adoption—must acquire the exact same database-scoped advisory transaction lock immediately after `BEGIN; SET LOCAL ROLE app_owner;`:
 
     ```sql
     SELECT pg_advisory_xact_lock(hashtextextended('internal_migrations.stage_b_lock', 0));
@@ -167,7 +202,7 @@ The runner enforces strict contiguous-prefix validation, pre-execution file dige
 
 #### A. Standard Manifest Validation, Fresh-Install Bootstrap, SHA-256 Digest Verification & Mandatory Post-Lock Revalidation
 
-Before executing any Stage B migration file (`001_activity_3_2_base.sql` through `007_db_chg_007_stage_b.sql`), the runner performs:
+Before executing any Stage B migration file (`001_activity_3_2_base.sql` through `009_db_chg_007_stage_b_maintenance_state.sql`), the runner performs:
 
 1. **Fresh-Install Bootstrap State (`EMPTY_BOOTSTRAPPED`):**
 
@@ -179,7 +214,7 @@ Before executing any Stage B migration file (`001_activity_3_2_base.sql` through
 
     - `001_activity_3_2_base.sql` acquires the database-scoped advisory lock, revalidates `EMPTY_BOOTSTRAPPED`, creates `internal_migrations.migration_audit_logs`, applies the base schema, and inserts its own completion record atomically inside its `BEGIN ... COMMIT` transaction.
 
-    - After `001_activity_3_2_base.sql` commits, all subsequent migrations (`002`–`007`) use the normal contiguous-prefix and fingerprint validation below.
+    - After `001_activity_3_2_base.sql` commits, all subsequent migrations (`002`–`009`) use the normal contiguous-prefix and fingerprint validation below.
 
     - Any other missing-table or inconsistent state (e.g., application tables exist while `internal_migrations.migration_audit_logs` is missing, or bootstrap prerequisites are incomplete) fails closed immediately.
 
@@ -273,7 +308,7 @@ When upgrading an existing pre-manifest database (`V1_0`, `V1_1`, `V1_2`, `V1_3`
 
 - **R2/R6 Pepper Validation:** Aborts (`23514`) on any legacy row with `NULL` mandatory state fields, missing cryptographic metadata, or SQL 3VL `IS NOT TRUE` state-machine violation before applying `SET NOT NULL` and `CHECK` constraints.
 
-- **KMS Transition Functions:** Installs all 4 `internal_maintenance.*` functions owned by `app_owner`, invoking `auth.verify_kms_evidence_live(...)`, granted strictly to `app_maintenance`.
+- **KMS Transition Functions (frozen `007`):** Installs the original 4 five-argument `internal_maintenance.*` transition functions owned by `app_owner`, invoking `auth.verify_kms_evidence_live(...)`, granted strictly to `app_maintenance`; these are superseded by the versioned 6-argument four transition functions in Stage B `008` and supplemented (not replaced) by the 9 durable maintenance-state/retry functions in Stage B `009`. The 4 transition functions and the 9 Stage B `009` maintenance-state functions are distinct contracts with distinct audit assertions (`002` vs `003`).
 
 ## 6. Post-Migration Verification & Audit Checklist (`db/audits/`)
 
@@ -282,10 +317,14 @@ Run immediately after Stage B completes in local dev, CI Stage 3, and staging/pr
 |**Audit Check**|**Execution Principal**|**Pass Criterion**|
 |---|---|---|
 |`pgaudit` **Parameter Check**|`svc_maintenance_login`|`SHOW pgaudit.log_parameter;` returns `off`.|
-|**Migration Audit Log & Historical Verifier Check**|`svc_compliance_auditor_login` (`SET LOCAL ROLE sec_compliance_auditor`)|`internal_migrations.migration_audit_logs` matches `manifest.json` contiguously (or via verified `LEGACY_BASELINE_ADOPTION`) through `DB-CHG-007` (`1.4.8`); `auth.verify_kms_evidence_historical(...)` is callable; zero write/DDL privileges exist.|
+|**Migration Audit Log & Historical Verifier Check**|`svc_compliance_auditor_login` (`SET LOCAL ROLE sec_compliance_auditor`)|`internal_migrations.migration_audit_logs` matches `manifest.json` contiguously (or via verified `LEGACY_BASELINE_ADOPTION`) through `DB-CHG-007-KMS` (`1.0.0`/`1.1.0`, including `DB-CHG-007` `1.4.8` and Stage B `008`/`009`); `auth.verify_kms_evidence_historical(...)` is callable; zero write/DDL privileges exist.|
 |**RLS & Privilege Audits (DB-CR22–DB-CR30)**|`svc_migrator_login`|`audit_cr28_rls_policies()`, `audit_cr28_effective_privileges()`, `audit_sync_sequence_unique_indexes()`, and `audit_privileged_roles()` return `0` violations.|
-|**Effective/Inherited Role Verification**|`svc_migrator_login`|Confirms `svc_api_login`, `svc_worker_login`, `svc_maintenance_login`, `svc_outbox_relay_login`, and `svc_compliance_auditor_login` hold only their approved effective and inherited privileges.|
-|**Negative, Concurrency & Fresh-Install Suite (Disposable CI Only)**|CI Harness|Executes `R1-A`–`R1-H` (including inherited `MAINTAIN` via `test_maint_parent`), `R2` NULL-state abort, `R3` FK mismatch abort, crash-interruption resumption (`4.4-04`), Legacy Baseline Adoption positive/negative tests (`4.4-05`, including rejection of `FRESH_DB_CHG_003`), manifest SHA-256 tamper test (`4.4-06`), Legacy Adoption authorization & TOCTOU tests (`4.4-07`), migration vs. adoption concurrency serialization test (`4.4-08`), fresh-install first-migration bootstrap test (`4.4-09`), competing-runner post-lock revalidation tests (`4.4-10`: **commit path** — Runner A acquires lock and commits; Runner B waits, acquires lock, revalidates, detects migration is already committed, and exits cleanly with zero duplicate execution or duplicate audit rows; **rollback path** — Runner A acquires lock and rolls back; Runner B waits, acquires lock, revalidates, confirms eligibility, and executes/commits cleanly), and all 6 starting fingerprints against disposable PG 18 instances.|
+|**Effective/Inherited Role Verification**|`svc_migrator_login`|Confirms `svc_api_login`, `svc_worker_login`, `svc_maintenance_login`, `svc_outbox_relay_login`, `svc_compliance_auditor_login`, and `svc_kms_registry_login` hold only their approved effective and inherited privileges.|
+|**E1b Provisioning Contract Audit**|Audit runner (`svc_sec_anchor_login` / `svc_kms_registry_login` assertions)|`db/audits/sql/001_kms_provisioner_contract.sql` asserts three functions `SECURITY DEFINER`, owned by `sec_trust_anchor_owner`, fixed `search_path`, execute-only to `kms_registry_provisioner`, zero `PUBLIC`/runtime execute, table privileges absent for all roles (including `MAINTAIN`), schema `USAGE` only, role membership/inheritance and login attributes correct. Historical disposable PG 18 evidence recorded this audit returning `0` before the corrective edits; corrective implementation has **not** been runtime re-verified (`WP-06` `NOT RUN/BLOCKED`).|
+|**Verifier/Transition Contract Audit (`DEC-05`)**|Audit runner (`svc_migrator_login`)|`db/audits/sql/002_kms_verifier_transition_contract.sql` returns `0` after full Stage B chain: corrected verifier signatures/grants, 6-argument transition signatures/grants, old overloads absent, complete grant/owner/`PUBLIC`/`MAINTAIN` assertions for all four transition functions, `ALREADY_CANCELLED`/effective-time guard behavior is verified by SQL tests rather than a catalog guard-presence check, and audit row `DB-CHG-007-KMS`/`1.0.0`. Currently `BLOCKED` pre-Stage-B (`internal_migrations.migration_audit_logs` absent on Stage A-only PG); expected fail-closed. Corrective static rewrites are **not** runtime re-verified.|
+|**Maintenance-State Contract Audit (`APR-SQL-04`)**|Audit runner (`svc_migrator_login`)|`db/audits/sql/003_kms_maintenance_state_contract.sql` returns `0` after full Stage B chain: `internal_maintenance.kms_pending_operations` schema/RLS/ownership, zero direct table privileges for `app_maintenance`/`app_runtime`/runtime roles (including `MAINTAIN`), all 9 `SECURITY DEFINER` functions owned by `app_owner` with fixed `search_path`, execute-only to `app_maintenance`, explicit `PUBLIC`/runtime revocations, and audit row `DB-CHG-007-KMS`/`1.1.0`. Corrective `009` is **NOT RUN/BLOCKED** on P1 and runtime re-verification is not authorized (`WP-06` `NOT RUN/BLOCKED`).|
+|**KMS Stage 3 Corrective Verification Status (2026-12-26)**|Static inspection/syntax checks only after corrective edits|Prior historical scoped evidence (pre-corrective edits) recorded static/Stage 1 gates, build/lint/typecheck/unit, real Redis 7.4 ACL protocol 7/7, disposable PG 18 bootstrap/Stage A `007`→`008`/audit 001/contract SQL/DB harness/real provisioning flow `PASSED`, with Stage B manifest/runner fail-closed and Stage B runtime tests `BLOCKED` on P1. **After corrective `WP-01`–`WP-05` edits, only static checks/syntax checks were run**; runtime re-verification (`WP-06`) is **NOT RUN/BLOCKED** pending separate `APR-RUN-01` authorization and W0-D2 baseline resolution. No prior `PASSED` result is claimed for the corrective code. Full Compose/MinIO boot `NOT RUN`. Stage 3 implementation remains **NOT ACCEPTED**.|
+|**Negative, Concurrency & Fresh-Install Suite (Disposable CI Only)**|CI Harness|Executes `R1-A`–`R1-H` (including inherited `MAINTAIN` via `test_maint_parent`), `R2` NULL-state abort, `R3` FK mismatch abort, crash-interruption resumption (`4.4-04`), Legacy Baseline Adoption positive/negative tests (`4.4-05`, including rejection of `FRESH_DB_CHG_003`), manifest SHA-256 tamper test (`4.4-06`), Legacy Adoption authorization & TOCTOU tests (`4.4-07`), migration vs. adoption concurrency serialization test (`4.4-08`), fresh-install first-migration bootstrap test (`4.4-09`), competing-runner post-lock revalidation tests (`4.4-10`: **commit path** — Runner A acquires lock and commits; Runner B waits, acquires lock, revalidates, detects migration is already committed, and exits cleanly with zero duplicate execution or duplicate audit rows; **rollback path** — Runner A acquires lock and rolls back; Runner B waits, acquires lock, revalidates, confirms eligibility, and executes/commits cleanly), all 6 starting fingerprints against disposable PG 18 instances, and corrective Stage B `008`/`009` contract/negative/tamper assertions (including `kms_pending_operations` retry/reconciliation/dead-letter and `DEC-02`–`DEC-05` local KMS/adapter contract tests). Runtime execution after corrective edits is **NOT RUN/BLOCKED** pending separate authorization.|
 
 ## 7. Failure Handling, Partial-Chain Recovery & PITR
 
@@ -326,4 +365,6 @@ Run immediately after Stage B completes in local dev, CI Stage 3, and staging/pr
 - [physical-database-design-and-migration.md](../04-system-design/database/physical-database-design-and-migration.md)
 - [local-and-ci-environment-blueprint.md](local-and-ci-environment-blueprint.md)
 - [coding-standards-and-contract-generation.md](coding-standards-and-contract-generation.md)
+- [DB-CHG-007-v1.4.9-kms-addendum.md](../04-system-design/database/DB-CHG-007-v1.4.9-kms-addendum.md) (v1.4.10 corrective addendum)
+- [kms-local-service-specification.proposed.md](kms-local-service-specification.proposed.md) (corrective implementation record; Stage 3 NOT ACCEPTED; runtime re-verification NOT RUN/BLOCKED)
 - [evidence-archival-and-gate-2-closure.md](../06-testing/evidence-archival-and-gate-2-closure.md)

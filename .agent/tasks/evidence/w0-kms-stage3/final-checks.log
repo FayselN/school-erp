@@ -1,0 +1,30 @@
+=== W0 KMS Stage 3 Final Post-Docs Checks ===
+timestamp_utc=2026-12-26T08:28:20Z
+--- frozen baseline and Redis ACL integrity ---
+e99b6493c82773d23798e440333084ebbccc83d2cf2bdaef2c59e5a72a919bbb  docs/04-system-design/database/DB-CHG-007-v1.4.8-migration-specification.md
+frozen_diff_exit=0
+redis_acl_diff_exit=0
+--- Stage 1 and KMS Stage 3 static gates ---
+verify_stage1_static_exit=0
+WARN CODEOWNERS contains approved @org/* placeholders; GitHub team existence verification remains pending real repository handles
+Stage 1 static verification passed.
+verify_kms_stage3_static_exit=0
+PASS Lock-order inventory includes verification key registry and transition paths
+KMS Stage 3 static verification passed.
+--- Markdown links / YAML / secret scan / artifacts ---
+MARKDOWN_LINKS_CHECKED=27 BROKEN=0
+TASK_REGISTRY_YAML=OK
+SECRET_SCAN_FOCUS_HITS=0
+STAGE3_ARTIFACTS_PRESENT=OK
+--- Compose config validation with synthetic placeholder env (no secret output) ---
+compose_config_quiet_exit=0
+compose_config_stderr_empty=YES
+--- Evidence files present ---
+audit-runner.log
+build-lint-unit.log
+db-verification.log
+final-checks.log
+install.log
+provisioner-real-pg.log
+redis-protocol-real.log
+static-checks.log

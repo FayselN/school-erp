@@ -1,5 +1,22 @@
 {
   "name": "@platform/kms-adapter",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test:unit": "node --test ../../tests/integration/kms-local/auth-public-key.test.mjs ../../tests/integration/kms-local/operations-lifecycle.test.mjs"
+  },
+  "dependencies": {
+    "@platform/jcs-vectors": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.7.2"
+  }
 }

@@ -29,4 +29,8 @@ levels:
     tables: ["public.attendance_sessions", "public.attendance_records"]
   - level: 9
     scope: "outbox_and_disposition"
-    tables: ["public.outbox_events", "auth.tenant_closure_peppers", "auth.tenant_closure_disposition_events"]
+    tables: ["public.outbox_events", "auth.tenant_closure_peppers", "auth.tenant_closure_disposition_events", "auth.kms_evidence_verification_keys"]
+    lock_paths:
+      - "internal_maintenance.transition functions lock auth.tenant_closure_peppers FOR UPDATE, then insert auth.tenant_closure_disposition_events / public.outbox_events (never re-lock level 9 tables out of order)"
+      - "internal_maintenance.transition functions read auth.kms_evidence_verification_keys via verifier (no row locks)"
+      - "auth.retire_kms_evidence_verification_key / auth.revoke_kms_evidence_verification_key lock auth.kms_evidence_verification_keys FOR UPDATE in their own provisioning transaction (no other business tables locked)"
